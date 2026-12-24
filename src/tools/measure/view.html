@@ -1,0 +1,130 @@
+<div class="top">
+  <h1>Размеры на фото</h1>
+  <div class="actions">
+    <button id="save" class="primary" disabled>Сохранить</button
+    ><button id="open">Открыть фото</button><button id="camera">Камера</button
+    ><input id="file" type="file" accept="image/jpeg,image/png" hidden />
+  </div>
+</div>
+<p id="status" role="status">
+  Фото остаётся на вашем устройстве. После перезагрузки правки будут потеряны.
+</p>
+<div class="work">
+  <div class="visual">
+    <div class="toolbar" id="tools" hidden>
+      <button id="dimension" aria-pressed="true">↔ Размер</button
+      ><button id="callout" aria-pressed="false">↗ Стрелка</button
+      ><button id="pan" aria-pressed="false">✥ Вид</button
+      ><button id="undo" aria-label="Отменить действие">↶</button
+      ><button id="redo" aria-label="Повторить действие">↷</button>
+    </div>
+    <p id="hint" aria-live="polite" hidden>Отметьте две точки измерения.</p>
+    <div class="stage" id="stage">
+      <div id="empty">
+        <h2>Откройте фотографию</h2>
+        <p>Отметьте две точки и введите длину по рулетке.</p>
+        <button id="start" class="primary">Выбрать фото</button>
+        <p>JPG или PNG · до 20 МиБ</p>
+      </div>
+      <canvas id="photo" aria-label="Фото для разметки" hidden></canvas>
+    </div>
+    <div id="view-tools" class="toolbar" hidden>
+      <button id="minus" aria-label="Уменьшить">−</button
+      ><button id="fit" title="Сбросить масштаб и показать всё фото">Фото целиком</button
+      ><button id="plus" aria-label="Увеличить">+</button><span id="resolution"></span>
+    </div>
+  </div>
+  <section id="panel">
+    <h2>Разметка <small id="count">0 объектов</small></h2>
+    <form id="editor" hidden>
+      <label id="field-label" for="value">Длина по рулетке</label
+      ><input id="value" inputmode="decimal" autocomplete="off" aria-describedby="error" />
+      <div class="tabs" id="units" aria-label="Единицы измерения">
+        <button type="button" data-unit="мм">мм</button
+        ><button type="button" data-unit="см" aria-pressed="true">см</button
+        ><button type="button" data-unit="м">м</button>
+      </div>
+      <p id="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="cancel">Отмена</button
+        ><button type="submit" class="primary">Готово</button>
+      </div>
+    </form>
+    <ul id="marks"></ul>
+    <div id="selection" hidden>
+      <div class="actions">
+        <button id="end-a">Точка A</button><button id="end-b">Точка B</button>
+      </div>
+      <div class="actions">
+        <button id="edit">Изменить подпись</button><button id="remove">Удалить</button>
+      </div>
+    </div>
+    <button id="keyboard-add" hidden>Добавить две точки</button>
+    <p>Число вводится вручную. Координаты линии не определяют расстояние.</p>
+  </section>
+</div>
+
+<dialog id="preview" aria-labelledby="preview-title">
+  <div class="preview-head">
+    <h1 id="preview-title">Готовое фото</h1>
+    <button id="back">Вернуться к правке</button>
+  </div>
+  <div class="preview-image"><img id="export-image" alt="Готовое фото с разметкой" hidden /></div>
+  <div class="actions">
+    <label for="format">Формат</label>
+    <select id="format">
+      <option value="image/jpeg">JPG</option>
+      <option value="image/png">PNG</option>
+    </select>
+    <button id="retry" hidden>Повторить</button>
+    <button id="download" class="primary" disabled>Скачать</button>
+    <button id="compress-copy" disabled>Сжать копию</button
+    ><button id="share" disabled>Поделиться</button>
+  </div>
+  <button id="check-furniture" class="primary" disabled>Проверить, поместится ли мебель</button>
+  <p id="export-status" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="confirmation" class="fit-dialog" aria-labelledby="confirm-title">
+  <div class="preview-head">
+    <h1 id="confirm-title">Подтвердите размеры ниши</h1>
+    <button id="confirm-back">Назад к фото</button>
+  </div>
+  <p>Назначьте размер каждой оси или введите замер вручную.</p>
+  <div id="room-fields" class="fit-fields"></div>
+  <div id="depth-help">
+    <p id="depth-hint">Измерьте от задней стенки до переднего края</p>
+    <p id="depth-warning" role="status">Введите глубину ниши.</p>
+    <button id="depth-example">Ввести 50 см</button>
+  </div>
+  <p id="confirm-error" role="status"></p>
+  <button id="confirm-continue" class="primary" disabled>Продолжить</button>
+</dialog>
+<dialog id="furniture" class="fit-dialog" aria-labelledby="fit-title">
+  <div class="preview-head">
+    <h1 id="fit-title">Поместится?</h1>
+    <button id="fit-back">Назад к фото</button>
+  </div>
+  <h2>Размеры ниши</h2>
+  <p id="room-size"></p>
+  <button id="room-edit">Изменить размеры ниши</button>
+  <h2>Размеры мебели</h2>
+  <div id="furniture-fields" class="fit-fields"></div>
+  <div id="gap-field" class="fit-fields"></div>
+  <p>Зазор с каждой стороны по ширине и глубине, сверху по высоте.</p>
+  <p id="fit-error" role="status"></p>
+  <section id="fit-result" hidden>
+    <h2>Максимальные размеры мебели</h2>
+    <p id="limits"></p>
+    <h2 id="verdict" aria-live="polite"></h2>
+    <p id="remaining"></p>
+    <canvas
+      id="diagram"
+      width="640"
+      height="800"
+      aria-label="Схема ниши и мебели, вид спереди и сверху"
+    ></canvas>
+    <button id="diagram-save">Скачать схему PNG</button>
+    <p id="diagram-status" role="status"></p>
+  </section>
+  <p>Отдельно проверьте проход через двери, открывание ящиков и монтаж.</p>
+</dialog>

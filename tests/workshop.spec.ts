@@ -1,0 +1,40 @@
+import { test, expect } from "./browser";
+test("поиск разделяет байты и пиксели, примеры не открывают файлы", async ({ page }) => {
+  await page.goto("/#/tools");
+  const search = page.getByRole("searchbox");
+  await expect(search).toBeVisible();
+  await search.fill("500 КБ");
+  await expect(page.locator("article:visible")).toHaveCount(1);
+  await expect(page.locator("article:visible")).toContainText("Сжать фото");
+  await search.fill("1200 пикселей");
+  await expect(page.locator("article:visible")).toHaveCount(1);
+  await expect(page.locator("article:visible")).toContainText("В разработке");
+  await page.getByRole("button", { name: "Пример", exact: true }).click();
+  await expect(page.locator("#label")).toContainText("пример");
+  await expect(page.locator("article:visible a,input[type=file],#own:visible")).toHaveCount(0);
+  await page.locator(".action").click();
+  await expect(page.locator("h2")).toContainText("1200 × 800");
+});
+test("избранное, недавние и отключение лисёнка переживают перезагрузку", async ({ page }) => {
+  await page.goto("/#/tools");
+  await page.getByLabel("В избранное — Размеры на фото").click();
+  await page.locator("summary").click();
+  await page.locator("#fox").uncheck();
+  await page.locator("#theme").selectOption("dark");
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Размеры на фото", exact: true }).click();
+  await expect(page.locator("#start")).toBeVisible();
+  const images: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("kind")) images.push(r.url());
+  });
+  await page.goBack();
+  await page.reload();
+  await page.locator("#favorites").click();
+  await expect(page.locator("article:visible")).toHaveCount(1);
+  await page.locator("#recent").click();
+  await expect(page.locator("article:visible")).toContainText("Размеры на фото");
+  await expect(page.locator(".fox")).toBeHidden();
+  expect(images).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe("dark");
+});

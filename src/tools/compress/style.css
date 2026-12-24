@@ -1,0 +1,90 @@
+.compression {
+  #batchSummary {
+    margin-top: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  #batchProgress {
+    width: 100%;
+    height: 12px;
+    margin: 9px 0 14px;
+    accent-color: var(--blue);
+  }
+  #batchList {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 0;
+    display: grid;
+    gap: 10px;
+  }
+  #batchList li {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #batchList li[data-state="error"] {
+    border-color: #b56d24;
+  }
+  #batchList li[data-state="ready"] p:first-of-type {
+    color: light-dark(#216440, #a9e3b4);
+  }
+  #batchList li[data-state="error"] p:first-of-type {
+    color: light-dark(#854919, #ffd0a1);
+  }
+  #batchList summary {
+    cursor: pointer;
+    min-height: 44px;
+    display: list-item;
+    padding: 10px 0;
+    color: var(--blue);
+    font-size: 14px;
+  }
+  #batchList details img {
+    display: block;
+    width: min(100%, 240px);
+    max-height: 160px;
+    object-fit: contain;
+    margin: 8px 0;
+    border-radius: 8px;
+  }
+  .batchRowActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .batchRowActions a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  #batchActions {
+    display: grid;
+    gap: 10px;
+  }
+  #batchArchiveSize {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  #batchZip {
+    text-align: center;
+  }
+}
+#selection-info {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-height: 47vh;
+  overflow: auto;
+  margin-block: 16px;
+}
+.batchRowActions label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.batchRowActions input {
+  width: 24px;
+}

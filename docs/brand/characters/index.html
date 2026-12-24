@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Герои Смекио · Три эскиза</title>
+<style>
+@font-face{font-family:Manrope;src:url(../../../src/Manrope.ttf)}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#142241;font:16px/1.5 Manrope,Arial,sans-serif}
+main{width:min(1280px,93%);margin:0 auto;padding:32px 0}
+header,footer,.small{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{color:#283bb4;font-weight:800;font-size:22px;letter-spacing:-.05em}
+a{color:#283bb4;text-underline-offset:4px}
+a:focus-visible{outline:3px solid #283bb4;outline-offset:3px}
+header a{font-size:14px;letter-spacing:0;font-weight:600}
+h1{font-size:clamp(34px,4.6vw,66px);letter-spacing:-.055em;line-height:1.13;margin:36px 0 24px}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.5vw,24px)}
+article{display:flex;flex-direction:column;background:white;border-radius:26px;padding:10px;box-shadow:0 6px 24px #17235908}
+.full{display:block;position:relative;border-radius:19px;overflow:hidden}
+.full img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+h2 span{display:inline-grid;place-items:center;vertical-align:middle;background:#ccfa69;width:1.75em;height:1.75em;border-radius:50%;font-weight:800;font-size:.75em;color:#142241}
+h2{font-size:clamp(19px,1.8vw,26px);letter-spacing:-.04em;margin:16px 10px 6px;line-height:1.2}
+p{margin:0 10px 20px;color:#475571;font-size:15px}
+.small{margin:auto 10px 4px;padding-top:14px;border-top:1px solid #e6ebf7;justify-content:flex-start;gap:10px}
+.small img{border-radius:24%}
+small,footer{font-size:13px;color:#526080}
+footer{margin-top:22px}
+@media(max-width:740px){section{grid-template-columns:1fr;gap:24px}main{max-width:480px;padding:20px 0}h1{margin-top:26px}h2{font-size:23px}}
+</style>
+<main>
+<header>✦ Смекио<a href="../index.html">Первая версия с Искрой ↗</a></header>
+<h1>Кто живёт в Смекио?</h1>
+<section>
+<article>
+<a class="full" href="fox-kind.png" aria-label="Открыть в полном размере. Сине-фиолетовый пушистый лисёнок улыбается и растягивает рулетку"><img src="fox-kind.png" alt="Сине-фиолетовый пушистый лисёнок улыбается и растягивает рулетку"></a>
+<h2><span>А</span> Лисёнок-мастер</h2><p>С улыбкой протягивает рулетку и помогает найти нужную отметку.</p>
+<div class="small"><img src="fox-kind.png" width="64" alt=""><img src="fox-kind.png" width="32" alt=""><small>64 и 32 px</small></div>
+</article>
+<article>
+<a class="full" href="b.png" aria-label="Открыть в полном размере. Синяя птица с глазами-объективами держит в клюве открытку с маяком"><img src="b.png" alt="Синяя птица с глазами-объективами держит в клюве открытку с маяком"></a>
+<h2><span>Б</span> Птица-фотограф</h2><p>Наводит резкость, щёлкает диафрагмой и приносит готовую фотографию в клюве.</p>
+<div class="small"><img src="b.png" width="64" alt=""><img src="b.png" width="32" alt=""><small>64 и 32 px</small></div>
+</article>
+<article>
+<a class="full" href="c.png" aria-label="Открыть в полном размере. Синий дракон с крыльями из страниц, лаймовыми рожками и стопкой листов"><img src="c.png" alt="Синий дракон с крыльями из страниц, лаймовыми рожками и стопкой листов"></a>
+<h2><span>В</span> Бумажный дракончик</h2><p>Собирает листы в один PDF, скрепляет уголок и ставит на обложке искру кончиком хвоста.</p>
+<div class="small"><img src="c.png" width="64" alt=""><img src="c.png" width="32" alt=""><small>64 и 32 px</small></div>
+</article>
+</section>
+<footer><span>Эскизы персонажей и идеи для движения</span><span>Нажмите на иллюстрацию, чтобы открыть оригинал.</span></footer>
+</main>
+</html>

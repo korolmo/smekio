@@ -1,0 +1,87 @@
+<div>
+  <div class="wrap bar">
+    <div class="brand"><img id="logo" width="38" height="38" alt="" />Смекио</div>
+    <label class="search"
+      ><svg viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="7" />
+        <path d="m16 16 5 5" /></svg
+      ><input type="search" placeholder="Например, сжать до 500 КБ" aria-label="Поиск инструментов"
+    /></label>
+    <nav aria-label="Личные инструменты">
+      <button id="recent" aria-label="Недавние" title="Недавние" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2" /></svg
+        ><span>Недавние</span>
+      </button>
+      <button id="favorites" aria-label="Избранное" title="Избранное" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><use href="#star" /></svg><span>Избранное</span>
+      </button>
+      <details>
+        <summary aria-label="Настройки" title="Настройки">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+            <circle cx="8.5" cy="7" r="2.5" />
+            <circle cx="15.5" cy="17" r="2.5" />
+          </svg>
+        </summary>
+        <div class="prefs">
+          <label><input id="fox" type="checkbox" checked />Показывать лисёнка</label>
+          <label
+            >Тема<select id="theme">
+              <option value="light dark">Как в системе</option>
+              <option value="light">Светлая</option>
+              <option value="dark">Тёмная</option>
+            </select></label
+          >
+        </div>
+      </details>
+    </nav>
+  </div>
+</div>
+<svg style="display: none" aria-hidden="true">
+  <defs>
+    <path id="star" d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1Z" />
+    <path id="arrow" d="M3 12h17m-7-7 7 7-7 7" />
+  </defs>
+</svg>
+<div class="wrap">
+  <div class="top">
+    <h1>Все инструменты</h1>
+    <div class="categories" role="group" aria-label="Категории">
+      <button aria-pressed="true">Все</button><button aria-pressed="false">Изображения</button
+      ><button aria-pressed="false">Документы</button>
+    </div>
+  </div>
+  <div class="tools" role="group" aria-label="Инструменты"></div>
+  <div id="empty" hidden>
+    <p role="status"></p>
+    <button>Показать все инструменты</button>
+  </div>
+  <section aria-label="Пример работы">
+    <div class="copy">
+      <div class="kicker"><i>✦</i><span id="label">На примере</span></div>
+      <div aria-live="polite" aria-atomic="true">
+        <h2></h2>
+        <p></p>
+      </div>
+      <div class="actions">
+        <a href="#/compress" id="own">Сжать своё фото →</a
+        ><button class="action">
+          <span></span><svg viewBox="0 0 24 24"><use href="#arrow" /></svg>
+        </button>
+      </div>
+    </div>
+    <div class="picture">
+      <svg class="loop" viewBox="0 0 480 320" aria-hidden="true">
+        <path
+          d="M24 96C94 71 112 27 71 43S59 97 117 85C236 61 382 50 432 103S400 285 447 278S436 234 388 255L339 290"
+        />
+      </svg>
+      <span class="shine" aria-hidden="true">✦</span>
+      <div class="fox" role="img"></div>
+      <div class="measure">
+        <span></span><svg viewBox="0 0 24 24"><use href="#arrow" /></svg><strong></strong>
+      </div>
+    </div>
+  </section>
+  <footer>В демонстрациях используются условные данные</footer>
+</div>

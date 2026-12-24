@@ -1,0 +1,137 @@
+@font-face {
+  font-family: Manrope;
+  src: url("../Manrope.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  font:
+    16px/1.45 Manrope,
+    "Segoe UI",
+    sans-serif;
+  color: #142241;
+  background: #f4f6fb;
+  --blue: #283bb4;
+}
+
+body {
+  margin: 0;
+}
+header,
+header strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+header {
+  padding: 8px max(12px, (100% - 1180px)/2);
+  background: white;
+  justify-content: space-between;
+  border-bottom: 1px solid #dfe4ee;
+}
+header strong {
+  font-size: 20px;
+  color: var(--blue);
+}
+header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--blue);
+  font-weight: 700;
+}
+#notice {
+  padding: 12px;
+}
+@media (max-width: 480px) {
+  body:has(#editor:not([hidden])) header {
+    display: none;
+  }
+}
+
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f5f7fc, #0d1426);
+  --card: light-dark(white, #1b2642);
+  --ink: light-dark(#142241, #f5f6ff);
+  --sub: light-dark(#52617a, #bcc7e3);
+  --line: light-dark(#dce2f0, #394767);
+  --blue: light-dark(#283bb4, #b7c4ff);
+  --tint: light-dark(#edf0ff, #253362);
+}
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+header {
+  background: var(--card);
+  border-color: var(--line);
+}
+:focus-visible {
+  outline: 3px solid #d56b17;
+  outline-offset: 3px;
+}
+
+#session {
+  text-align: center;
+  padding: 12px;
+  font-size: 14px;
+  color: var(--sub);
+}
+#session button,
+#notice button {
+  min-height: 44px;
+  font: inherit;
+  color: var(--blue);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+body > dialog {
+  width: min(440px, 92%);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+body > dialog button {
+  font: inherit;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 8px 14px;
+  border: 0;
+  cursor: pointer;
+}
+body > dialog button:last-child {
+  background: #283bb4;
+  color: white;
+}
+body > dialog::backdrop {
+  background: #142241aa;
+}
+
+main h1[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+body:has(:focus-visible) header a:focus-visible {
+  border-radius: 4px;
+}
+#notice:not([hidden]) {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  overflow-wrap: anywhere;
+}

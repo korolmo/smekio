@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Смекио · Размеры на фото</title>
+  <link rel="stylesheet" href="layout.css">
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <header>
+    <div><img src="../outputs/Smekio.svg" width="32" height="32" alt="">Смекио</div>
+    <span>Демо · Ниша под комод</span>
+  </header>
+  <main>
+    <div class="top">
+      <h1 tabindex="-1">Размеры на фото</h1>
+      <button data-go="photo" id="back" hidden>Назад к фото</button>
+    </div>
+    <div class="work">
+      <figure>
+        <img src="niche.png" alt="Ниша с белым плинтусом" width="1448" height="1086">
+        <svg viewBox="0 0 400 300" aria-hidden="true">
+          <defs>
+            <path id="lines" d="M125 85V101 M125 93H275 M275 85V101 M132 88L125 93L132 98 M268 88L275 93L268 98
+              M238 33H254 M246 33V268 M238 268H254 M241 40L246 33L251 40 M241 261L246 268L251 261
+              M82 214L132 253 M130 245L132 253L123 252"/>
+          </defs>
+          <use href="#lines" stroke="white" stroke-width="4"/>
+          <use href="#lines" stroke="#151e35" stroke-width="2"/>
+        </svg>
+        <span class="tag horizontal">94 см</span>
+        <span class="tag vertical">150 см</span>
+        <span class="tag note">Здесь плинтус</span>
+      </figure>
+      <section id="photo">
+        <h2>Разметка <small>3 объекта</small></h2>
+        <button id="change" aria-label="Изменить ширину" class="row">Ширина <b id="widthText">94 см</b></button>
+        <div class="row">Высота <b>150 см</b></div>
+        <div class="row">Выноска <b>Здесь плинтус</b></div>
+        <button class="primary" data-go="preview">Сохранить</button>
+        <p>Откроется предпросмотр без выделения. В демо файл не создаётся.</p>
+      </section>
+      <section id="changeWidth" hidden>
+        <form>
+          <label for="width">Длина по рулетке</label>
+          <input id="width" inputmode="decimal" autocomplete="off">
+          <div class="tabs" aria-label="Единицы измерения">
+            <button type="button">мм</button><button type="button">см</button><button type="button">м</button>
+          </div>
+          <div class="actions">
+            <button type="button" data-go="photo">Отмена</button>
+            <button class="primary" type="submit">Готово</button>
+          </div>
+        </form>
+      </section>
+      <section id="preview" hidden>
+        <h2>Проверить комод</h2>
+        <p>Сравните три варианта ширины с учётом зазоров.</p>
+        <button class="primary" data-go="confirm">Проверить, поместится ли мебель</button>
+        <button data-go="photo">Вернуться к правке</button>
+      </section>
+      <section id="confirm" hidden>
+        <h2>Размеры ниши</h2>
+        <p>Проверьте назначение замеров с фото.</p>
+        <div class="row">Ширина <b id="confirmedWidth"></b></div>
+        <div class="row">Высота <b>150 см</b></div>
+        <label for="depth">Глубина, см</label>
+        <input id="depth" inputmode="decimal" autocomplete="off" placeholder="Например, 50" aria-describedby="hint message">
+        <p id="hint">Измерьте от задней стенки до переднего края</p>
+        <p id="message" aria-live="polite"></p>
+        <button id="example">Ввести 50 см</button>
+        <button class="primary" data-go="result" disabled>Продолжить</button>
+      </section>
+      <section id="result" hidden>
+        <h2>Ширина комода</h2>
+        <div class="tabs"><button>93 см</button><button>92 см</button><button>90 см</button></div>
+        <div class="verdict" aria-live="polite"></div>
+        <dl>
+          <dt>Ниша, Ш × Г × В</dt><dd id="niche"></dd>
+          <dt>Комод, Ш × Г × В</dt><dd id="dresser"></dd>
+          <dt>Максимальные размеры мебели</dt><dd id="limit"></dd>
+        </dl>
+        <p>Зазор 1 см по бокам, спереди, сзади и сверху. Комод стоит на полу.</p>
+        <button data-go="confirm">Изменить глубину</button>
+      </section>
+      <section id="views" hidden>
+        <div id="front"></div><div id="above"></div>
+        <p>Отдельно проверьте проход через двери, открывание ящиков и требования к монтажу.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

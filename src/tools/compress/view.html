@@ -1,0 +1,190 @@
+<div class="intro">
+  <h1>Сжать фото</h1>
+  <div class="secure">
+    <svg viewBox="0 0 24 24">
+      <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z" />
+      <path d="m8 12 3 3 5-6" /></svg
+    >Фото остаётся на устройстве
+  </div>
+</div>
+<div class="layout">
+  <section class="panel stage" aria-label="Фотография">
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp" multiple hidden />
+    <div id="start">
+      <div id="drop">
+        <div class="fox" aria-hidden="true"></div>
+        <h2>
+          <span class="desktop">Перетащите фото сюда</span
+          ><span class="mobile">Какое фото сжать?</span>
+        </h2>
+        <p>
+          Одно или несколько · JPG, PNG или WebP
+          <span class="desktop">· Можно вставить из буфера</span>
+        </p>
+        <button class="main" id="choose">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4" /></svg
+          >Выбрать фото
+        </button>
+      </div>
+      <button id="demo">
+        <span>Попробовать на примере<small>Маяк на побережье · JPG</small></span
+        ><i>→</i>
+      </button>
+    </div>
+    <div id="loaded" hidden>
+      <div class="row">
+        <div class="name"><b id="name"></b><small id="meta"></small></div>
+        <button id="clear" class="soft">Убрать</button>
+      </div>
+      <div id="view">
+        <div id="frame">
+          <img id="original" alt="Исходная фотография" /><img
+            id="copy"
+            alt="Результат сжатия"
+            hidden
+          />
+          <div id="slider" hidden>
+            <div class="line"><i>↔</i></div>
+            <input
+              id="split"
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              aria-label="Граница сравнения"
+            />
+          </div>
+        </div>
+      </div>
+      <div class="row controls">
+        <div class="group" id="comparison" hidden>
+          <button data-pos="100">До</button><button data-pos="50">Сравнить</button
+          ><button data-pos="0">После</button>
+        </div>
+        <button id="zoom" class="soft">100%</button>
+      </div>
+      <div id="metrics" hidden>
+        <div><small>До</small><strong id="before"></strong></div>
+        <span>→</span>
+        <div><small>После</small><strong id="after"></strong></div>
+        <b id="savings"></b>
+      </div>
+      <p id="sourceNote"></p>
+    </div>
+    <div id="batch" hidden>
+      <div class="row">
+        <h2>Серия фото</h2>
+        <button id="batchClear" class="soft">Убрать все</button>
+      </div>
+      <p id="batchSummary" role="status" aria-live="polite"></p>
+      <progress id="batchProgress" max="1" value="0" aria-label="Прогресс обработки"></progress>
+      <button id="batchAdd" class="soft">Добавить фото</button>
+      <ol id="batchList" aria-label="Фотографии серии"></ol>
+    </div>
+    <p role="alert" id="error" hidden></p>
+  </section>
+  <section class="panel settings" aria-label="Настройки сжатия">
+    <h2>Настройки</h2>
+    <fieldset id="options">
+      <legend class="sr">Параметры</legend>
+      <div class="group modes" role="group" aria-label="Режим">
+        <button data-mode="limit" aria-pressed="true">До нужного веса</button
+        ><button data-mode="auto" aria-pressed="false">Авто</button
+        ><button data-mode="manual" aria-pressed="false">Вручную</button>
+      </div>
+      <div id="limits">
+        <div class="row caption"><b>Лимит на каждое фото</b><small>1 КБ = 1 000 байт</small></div>
+        <div class="choices">
+          <button data-limit="200">200 КБ</button
+          ><button data-limit="500" aria-pressed="true">500 КБ</button
+          ><button data-limit="1000">1 МБ</button><button data-limit="custom">Свой</button>
+        </div>
+        <label id="customBox" hidden
+          >Свой лимит, КБ<input
+            id="custom"
+            type="number"
+            step="1"
+            min="1"
+            max="1000000"
+            inputmode="numeric"
+            value="750"
+        /></label>
+      </div>
+      <p id="auto" hidden>Подберём баланс веса и качества. Лимит не задан.</p>
+      <div id="qualityBox" hidden>
+        <label class="row caption" for="quality">Качество <b id="q">82%</b></label
+        ><input id="quality" type="range" min="5" max="100" value="82" />
+      </div>
+      <label class="selectLabel"
+        >Формат копии<select id="format">
+          <option value="">Как у оригинала</option>
+          <option value="jpeg">JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WebP</option>
+        </select></label
+      >
+      <div id="png" hidden>
+        <label
+          >Обработка PNG<select id="pngMode">
+            <option value="lossless">Без потерь</option>
+            <option value="max">Максимальное сжатие</option>
+            <option value="convert">Изменить формат…</option>
+          </select></label
+        >
+        <div id="convertFormat" hidden>
+          <button class="soft" id="toJpeg" type="button">В JPG</button>
+          <button class="soft" id="toWebp" type="button">В WebP</button>
+        </div>
+        <p id="pngNote"></p>
+      </div>
+      <div id="matte" hidden>
+        <b>JPG уберёт прозрачность</b>
+        <p>Вместо прозрачных участков появится выбранный фон. Проверьте его на снимке.</p>
+        <label>Фон <input id="color" type="color" value="#ffffff" /></label
+        ><label class="check"
+          ><input type="checkbox" id="accept" />Согласен заменить прозрачность фоном</label
+        ><button id="undo" class="link">Оставить исходный формат</button>
+      </div>
+    </fieldset>
+    <div class="rule"></div>
+    <div class="feedback" aria-live="polite">
+      <div>
+        <b id="status">Выберите фотографию</b>
+        <p id="hint">Лимит можно задать до выбора файла.</p>
+      </div>
+    </div>
+    <button id="apply" class="main" disabled>Сжать фото</button>
+    <button id="cancel" class="soft" hidden>Отменить обработку</button>
+    <div id="result" hidden>
+      <a id="save" class="main" download>Сохранить копию ↓</a>
+      <div class="row">
+        <button id="singlePdf" class="soft">Собрать PDF</button
+        ><button id="continue" class="soft">Нанести размеры</button
+        ><button id="share" class="link" hidden>Отправить</button>
+      </div>
+    </div>
+    <div id="batchActions" hidden>
+      <p>Параметры применяются к каждому снимку. Для повтора можно изменить настройки.</p>
+      <button id="batchApply" class="main">Сжать серию</button>
+      <button id="batchCancel" class="soft" hidden>Отменить обработку</button>
+      <button id="batchRetry" class="soft" hidden>Повторить</button>
+      <button id="batchPdf" class="soft" disabled>Собрать PDF</button>
+      <p id="batchArchiveSize" role="status"></p>
+      <a id="batchZip" class="main" download="Смекио-фото.zip" hidden></a>
+    </div>
+    <div id="alternatives" hidden>
+      <button id="smaller" class="soft">Уменьшить разрешение</button>
+      <button id="lower" class="soft">Снизить качество</button>
+      <button id="higher" class="soft">Повысить лимит</button>
+    </div>
+  </section>
+</div>
+<footer>Статичные снимки · Обработка по одному · Оригинал сохраняется</footer>
+
+<dialog id="selection" aria-labelledby="selection-title">
+  <h2 id="selection-title">Передать копии в PDF?</h2>
+  <p id="selection-info"></p>
+  <button id="send-pdf" class="main">Передать в PDF</button>
+  <button id="cancel-pdf" class="soft">Отмена</button>
+</dialog>

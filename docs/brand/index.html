@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Смекио · Знакомство с Искрой</title>
+<style>
+@font-face{font-family:Manrope;src:url(../../src/Manrope.ttf);font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light dark;--paper:light-dark(#f5f7fc,#0d1325);--panel:light-dark(white,#1b2541);--ink:light-dark(#142143,#f7f8ff);--sub:light-dark(#53617b,#bbc4de);--line:light-dark(#dce2ed,#374262);--blue:light-dark(#283bb4,#b8c5ff);--tint:light-dark(#e9edff,#263566);--key:#ccfa69}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 Manrope,"Segoe UI",sans-serif}
+button,select{cursor:pointer;color:inherit;background:transparent;font:inherit;border:0;padding:0}
+:focus-visible{outline:3px solid #fe923e;outline-offset:3px}
+.wrap{width:min(1140px,93%);margin:auto}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+header .wrap,.logo,nav,.note,.eyebrow,.mast,.control{display:flex;align-items:center;gap:12px}
+header .wrap,.mast{justify-content:space-between}
+header .wrap{min-height:75px}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1.1px;gap:9px}
+header select{font-size:14px;font-weight:650;padding:0 12px;border:1px solid var(--line);border-radius:14px;min-height:44px;background:var(--panel)}
+nav span,footer{font-size:13px;color:var(--sub)}
+.mast{margin:32px 0 19px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3vw,38px);letter-spacing:-.05em;line-height:1.13;font-weight:800}
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;perspective:1300px}
+.tool{display:flex;align-items:flex-start;flex-direction:column;position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:17px;transition:background .18s,transform .2s,box-shadow .2s}
+.tool[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 2px var(--blue);border-color:transparent}
+.tool[aria-pressed=true]:after{content:"✓";position:absolute;right:13px;top:11px;font-size:16px;font-weight:800;color:var(--blue)}
+.tool b{font-size:clamp(15px,1.48vw,18px);line-height:1.25;letter-spacing:-.04em;margin-top:16px}
+.tool small{font-size:13px;color:var(--sub);margin-top:5px}
+.tile{display:grid;place-items:center;width:44px;height:44px;background:linear-gradient(145deg,var(--lo) 3%,var(--hi) 75%);box-shadow:2px 3px 0 var(--edge),inset 1px 2px 1px #ffffff6e,2px 7px 8px #0e195226;transform:perspective(240px) rotateY(-12deg) rotateZ(-9deg);border-radius:14px;transition:transform .22s}
+.tile svg{color:white;filter:drop-shadow(0 1px 1px var(--edge))}
+.tool:hover .tile,.tool:focus-visible .tile{transform:perspective(240px) translateY(-3px) rotateY(12deg) rotateZ(5deg)}
+.stage{position:relative;display:grid;grid-template-columns:46% 54%;align-items:center;color:#fff;isolation:isolate;border-radius:30px;background:linear-gradient(120deg,#17278c,#293bb7);margin-top:22px;overflow:hidden;min-height:365px}
+.scene{display:block;width:100%;height:auto;mask-image:linear-gradient(90deg,transparent 0%,black 14%);align-self:center}
+.desc{z-index:1;padding:32px 0 32px 9%}
+.eyebrow{font-size:11px;letter-spacing:.13em;color:var(--key);font-weight:800;text-transform:uppercase;gap:8px}
+.eyebrow:before{content:"✦";font-size:20px}
+h2{font-size:clamp(34px,4vw,51px);font-weight:800;line-height:1.12;letter-spacing:-.05em;text-wrap:balance;margin:11px 0 15px}
+.desc p{color:#e1e6ff;font-size:clamp(15px,1.54vw,18px);max-width:390px;text-wrap:pretty;min-height:3em}
+.control{margin-top:25px;flex-wrap:wrap}
+.primary{display:inline-flex;align-items:center;justify-content:center;gap:14px;background:var(--key);color:#152144;font-weight:800;border-radius:15px;min-height:50px;padding:12px 21px;transition:transform .18s}
+.primary:hover{transform:translateY(-2px)}
+.result{grid-column:1/-1;background:var(--panel);color:var(--ink);display:flex;align-items:center;gap:24px;padding:44px 6%;min-height:365px;border:1px solid var(--line);border-radius:inherit}
+.result-inner{flex:1}
+.result .eyebrow{color:var(--blue)}
+.result h2{font-size:clamp(28px,3.8vw,46px)}
+.result p{color:var(--sub);max-width:505px}
+.result .primary{background:var(--blue);color:var(--paper);margin-top:22px}
+.out{display:grid;justify-items:center;min-width:31%;padding:18px 22px 24px;border-radius:24px;background:var(--paper);font-weight:800}
+.out img{width:80px;height:80px;object-fit:contain;filter:drop-shadow(0 5px 5px #13215220)}
+.out strong{font-size:27px;color:var(--ink);letter-spacing:-1px}
+.out span{font-size:13px;color:var(--sub);font-weight:600}
+.out .spark{animation:appear .24s ease-out both}
+.note{justify-content:center;margin:20px auto 28px;color:var(--sub);font-size:14px;gap:7px}
+.note svg{flex-shrink:0}
+footer{text-align:center;margin:18px 0 30px}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(min-width:761px){.stage:not(.complete){background:linear-gradient(120deg,#17278c 0%,#293bb7 52%,#202e9b 100%)}.scene{mask-image:linear-gradient(90deg,transparent 0%,#000 9%),linear-gradient(180deg,transparent,#000 3%,#000 98%,transparent);mask-composite:intersect}}
+@media(max-width:940px){.tool{padding:13px 10px}.tool b{font-size:15px}.tool small{font-size:12px}.tools{gap:8px}.stage{min-height:300px}.desc{padding:25px 0 25px 7%}}
+@media(max-width:760px){header .wrap{min-height:62px}.logo{font-size:20px}.logo img{width:30px;height:30px}nav span{display:none}.mast{margin:22px 0 15px}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tool{padding:13px;border-radius:17px}.tile{width:34px;height:34px;border-radius:10px}.tile svg{width:23px}.tool b{margin-top:11px}.tool small{margin-top:3px}.tool:last-child{grid-column:1/-1;display:grid;grid-template-columns:38px 1fr;column-gap:12px;align-items:center}.tool:last-child b{margin:0}.tool:last-child .tile{grid-row:span 2}.stage{grid-template-columns:1fr;border-radius:23px;margin-top:14px;background:linear-gradient(160deg,#17278c,#293bb7);min-height:0}.desc{padding:20px 21px 0}.desc p{min-height:0}h2{font-size:clamp(26px,6.8vw,34px);margin:7px 0 12px}.control{margin-top:15px}.primary{min-height:46px;font-size:14px}.scene{mask-image:linear-gradient(180deg,transparent,black 13%);width:100%;max-height:350px;object-fit:contain}.result{flex-direction:column;align-items:stretch;gap:18px;padding:21px;min-height:0}.result h2{font-size:27px}.out{min-width:0;grid-template-columns:68px 1fr;align-items:center;padding:12px;justify-items:start}.out img{grid-row:span 2;width:56px;height:56px}.out strong{font-size:22px}.note{font-size:12px}.wrap{width:min(94%,560px)}}
+@media(prefers-reduced-motion:reduce){*,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.tool:hover .tile,.tool:focus-visible .tile{transform:perspective(240px) rotateY(-12deg) rotateZ(-9deg)}.primary:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="logo"><img width="39" height="39" src="../../src/logo.svg" alt="">Смекио</div><nav><span>Дизайн-концепция</span><select id="theme" aria-label="Тема"><option value="light dark">Как в системе</option><option value="light">Светлая</option><option value="dark">Тёмная</option></select></nav></div></header>
+<main class="wrap">
+<div class="mast"><h1>Что нужно сделать?</h1></div>
+<div class="tools" role="group" aria-label="Инструменты на примере"></div>
+<section class="stage" aria-label="Демонстрация на открытке">
+<div class="desc"><div class="eyebrow">На примере</div><div aria-live="polite"><h2></h2><p></p></div><div class="control"><button class="primary" id="start"><span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div></div>
+<img src="coast.png" width="1536" height="1024" alt="Лаймовая искра рядом с открыткой с маяком, линейкой и листами бумаги" class="scene">
+<div class="result" hidden><div class="result-inner"><div class="eyebrow">Пример результата</div><h2></h2><p></p><button class="primary" id="back">Вернуться к открытке</button></div><div class="out"><img class="spark" src="spark.png" width="80" height="80" alt=""><strong></strong><span></span></div></div>
+</section>
+<div class="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg>Без регистрации · Файлы остаются на устройстве</div>
+<footer>Макет · Все результаты приведены для примера. Файлы не обрабатываются.</footer>
+</main>
+<script>
+const examples=[
+ ['Сжать фото','Вес в КБ или МБ','#94afff','#304ecc','#193294','M3 3l7 7H4m6 0V4m11 17-7-7h6m-6 0v6','Сжать до 500 КБ','Открытка весит 5,8 МБ. Посмотрите, как уложиться в лимит для анкеты.','Сжать открытку','На 92% меньше','Размер в пикселях сохранился. Теперь копию можно приложить к анкете с ограничением в 500 КБ.','487 КБ','из 5,8 МБ'],
+ ['Нанести размеры','Линии и подписи','#ffca78','#ed822c','#bc520d','M3 15 15 3l6 6L9 21Zm9-9 3 3m-6 0 2 2m-5 1 3 3','Указать длину','Длина парусника известна. Покажем, как подписать её на снимке.','Отметить 6 м','Длина подписана','Линия показывает, что именно вы измерили. Значение вводится вручную.','6 м','длина парусника'],
+ ['Фото в PDF','Один документ','#ffab9b','#e95252','#ad2528','M6 3h8l5 5v13H6Zm8 0v6h5M9 13h7m-7 4h5','Собрать один PDF','Три открытки можно отправить одним документом. Каждая займёт свою страницу.','Собрать PDF','Три страницы','Порядок фотографий в документе совпадает с выбранным.','1 PDF','из 3 снимков'],
+ ['Изменить размер','Пиксели и формат','#77e8cb','#149a81','#09745a','M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m5-8h8v8H8Z','Ширина 1200 пикселей','Подготовим открытку для сайта. Высота изменится пропорционально ширине.','Изменить ширину','Пропорции сохранены','Ширина уменьшилась в два раза. Края кадра остались на месте.','1200 × 800','пикселей'],
+ ['Скрыть данные','Лица и номера','#d7afff','#9751db','#6824ac','M2 12Q12 -1 22 12 12 25 2 12ZM4 21 20 3','Закрыть адрес','Скрыть домашний адрес на обратной стороне открытки перед отправкой.','Скрыть адрес','Адрес закрыт','На копии поверх адреса появилась непрозрачная заливка. Оригинал остался без изменений.','1 область','на копии']
+];
+const q=s=>document.querySelector(s), buttons=[];
+let active=0;
+const field=(s,v)=>q(s).textContent=v;
+function display(i,finished=false){
+ active=i;
+ const t=examples[i];
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ field('.desc h2',t[6]);field('.desc p',t[7]);field('#start span',t[8]);
+ field('.result h2',t[9]);field('.result p',t[10]);field('.out strong',t[11]);field('.out span',t[12]);
+ q('.stage').classList.toggle('complete',finished);
+ q('.desc').hidden=q('.scene').hidden=finished;
+ q('.result').hidden=!finished;
+}
+examples.forEach((t,i)=>{
+ const b=document.createElement('button');b.className='tool';
+ b.innerHTML='<span class="tile" style="--lo:'+t[2]+';--hi:'+t[3]+';--edge:'+t[4]+'"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+t[5]+'"/></svg></span><b>'+t[0]+'</b><small>'+t[1]+'</small>';
+ b.onclick=()=>display(i);
+ buttons.push(b);q('.tools').appendChild(b)
+});
+q('#start').onclick=()=>{display(active,true);q('#back').focus({preventScroll:true})};
+q('#back').onclick=()=>{display(active);q('#start').focus({preventScroll:true})};
+q('#theme').onchange=e=>document.documentElement.style.colorScheme=e.target.value;
+display(0)
+</script>
+</body>
+</html>

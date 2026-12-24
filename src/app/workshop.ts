@@ -1,0 +1,305 @@
+import template from "./workshop.html?raw";
+import logo from "../logo.svg";
+import { prefs, type Id } from "./preferences";
+import { registry } from "./registry";
+import "./workshop.css";
+const tasks = [
+  {
+    id: "compress" as Id,
+    name: "Сжать фото",
+    sub: "Вес в КБ или МБ",
+    terms: "500 кб уменьшить вес лимит анкета сжатие",
+    color: "#385ae0",
+    icon: "M3 3l7 7H4m6 0V4m11 17-7-7h6m-6 0v6",
+    head: "Сжать фото до ",
+    key: "500 КБ",
+    about: "Для анкеты нужен файл до 500 КБ. Уменьшим вес фотографии, сохранив её ширину и высоту.",
+    start: "Сжать на примере",
+    end: "Фото весит ",
+    value: "487 КБ",
+    info: "Фотография укладывается в лимит анкеты. Размер остался прежним — 2400 × 1600 пикселей.",
+    from: "5,8 МБ",
+    to: "487 КБ",
+    pose: "показывает снимок маяка",
+    pos: "0 0",
+  },
+  {
+    id: "measure" as Id,
+    name: "Размеры на фото",
+    sub: "Линии и подписи",
+    terms: "измерить замер рулетка длина нанести размеры разметка",
+    color: "#ec7922",
+    icon: "M3 15 15 3l6 6L9 21Zm9-9 3 3m-6 0 2 2m-5 1 3 3",
+    head: "Подписать длину ",
+    key: "на фото",
+    about:
+      "Вы измерили парусник и знаете его длину. Покажем, где провести линию и подписать значение вручную.",
+    start: "Отметить 6 м",
+    end: "Длина парусника — ",
+    value: "6 м",
+    info: "На снимке появилась размерная линия. Значение ввёл человек по своему замеру.",
+    from: "Парусник",
+    to: "6 м",
+    pose: "растягивает рулетку",
+    pos: "center",
+  },
+  {
+    id: "photo-pdf" as Id,
+    name: "Фото в PDF",
+    sub: "Один документ",
+    terms: "пдф собрать объединить три снимка документы",
+    color: "#ed5059",
+    icon: "M6 3h8l5 5v13H6Zm8 0v6h5M9 13h7m-7 4h5",
+    head: "Собрать фото в ",
+    key: "один PDF",
+    about:
+      "Три фотографии нужно отправить одним файлом. Разместим каждую на своей странице в выбранном порядке.",
+    start: "Собрать PDF",
+    end: "Готов документ на ",
+    value: "3 страницы",
+    info: "Все снимки собраны в один PDF. Порядок фотографий сохранился.",
+    from: "3 фото",
+    to: "1 PDF",
+    pose: "собирает три снимка со скрепкой",
+    pos: "100% 0",
+  },
+  {
+    id: "resize" as Id,
+    name: "Изменить размер и формат",
+    sub: "Пиксели, JPG, PNG",
+    terms: "ширина 1200 px высота пикселей webp изменить размер и формат конвертировать",
+    color: "#119b87",
+    icon: "M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m5-8h8v8H8Z",
+    head: "Задать ширину ",
+    key: "1200 пикселей",
+    about:
+      "Для сайта уменьшим ширину фотографии вдвое. Высоту подберём пропорционально, без обрезки краёв.",
+    start: "Изменить ширину",
+    end: "Новый размер — ",
+    value: "1200 × 800",
+    info: "Ширина и высота уменьшились вдвое. В кадре осталось всё, что было на снимке.",
+    from: "2400 px",
+    to: "1200 px",
+    pose: "выглядывает из бирюзовой рамки",
+    pos: "0 100%",
+  },
+  {
+    id: "hide" as Id,
+    name: "Скрыть данные",
+    sub: "Лица и номера",
+    terms: "замазать номер скрыть адрес личные данные закрыть лицо",
+    color: "#884ce1",
+    icon: "M2 12Q12 -1 22 12 12 25 2 12ZM4 21 20 3",
+    head: "Скрыть номер ",
+    key: "на фото",
+    about:
+      "Перед публикацией закроем номер на снимке непрозрачной полосой. Остальная часть фотографии сохранится.",
+    start: "Закрыть номер",
+    end: "Номер ",
+    value: "скрыт",
+    info: "На копии номер закрыт непрозрачной полосой. Исходная фотография осталась без изменений.",
+    from: "А 042",
+    to: "▰▰▰",
+    pose: "держит щит с замком",
+    pos: "100% 100%",
+  },
+];
+
+const names = tasks.map((task) => task.id);
+export function createWorkshop() {
+  const root = document.createElement("div");
+  root.className = "workshop";
+  root.innerHTML = template;
+  const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+  ($("#logo") as HTMLImageElement).src = logo;
+  const input = $("[type=search]") as HTMLInputElement,
+    panel = $("section"),
+    art = $(".fox"),
+    settings = $("details") as HTMLDetailsElement;
+  const fox = $("#fox") as HTMLInputElement,
+    theme = $("#theme") as HTMLSelectElement;
+  const modes = [
+    ...root.querySelectorAll<HTMLButtonElement>(".categories button"),
+    $("#recent"),
+    $("#favorites"),
+  ];
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let active = 0,
+    mode = 0,
+    done = false;
+  function stopFoxMotion() {
+    for (const a of art.getAnimations()) a.cancel();
+  }
+  function scene(i: number, finished = false) {
+    const own = $("#own") as HTMLAnchorElement;
+    own.hidden = !Object.hasOwn(registry, names[i]) || finished;
+    own.href = "#/" + names[i];
+    own.textContent = "Открыть инструмент →";
+    active = i;
+    done = finished;
+    const t = tasks[i];
+    for (const [j, card] of cards.entries())
+      card.querySelector(".example")!.setAttribute("aria-pressed", String(j === i));
+    panel.classList.toggle("done", done);
+    $("#label").textContent = done ? "Результат примера" : "На примере";
+    const accent = document.createElement("em");
+    accent.textContent = done ? t.value : t.key;
+    $("h2").replaceChildren(done ? t.end : t.head, accent);
+    $(".copy p").textContent = done ? t.info : t.about;
+    $(".action span").textContent = done
+      ? "Вернуться к примеру"
+      : i === 2
+        ? "Попробовать на примере"
+        : t.start;
+    $(".measure span").textContent = t.from;
+    $(".measure strong").textContent = t.to;
+    art.setAttribute("aria-label", done ? "Лисёнок улыбается" : "Лисёнок " + t.pose);
+    art.classList.toggle("tape", i === 1);
+    art.style.backgroundPosition = done ? "0 100%" : t.pos;
+    stopFoxMotion();
+    if (!art.hidden && !reducedMotion.matches)
+      art.animate(
+        [
+          { opacity: 0.58, translate: "0 5px" },
+          { opacity: 1, translate: "0 0" },
+        ],
+        { duration: 200, easing: "ease-out" },
+      );
+  }
+
+  const cards = tasks.map((t, i) => {
+    const id = t.id,
+      card = document.createElement("article");
+    const ready = Object.hasOwn(registry, id);
+    const title = ready ? document.createElement("a") : document.createElement("div");
+    if (title instanceof HTMLAnchorElement) {
+      title.href = "#/" + id;
+      title.setAttribute("aria-label", t.name);
+    }
+    card.setAttribute("aria-label", t.name);
+    title.className = "task";
+    card.style.setProperty("--tone", t.color);
+    title.innerHTML =
+      '<span class="tile"><svg viewBox="0 0 24 24"><path d="' +
+      t.icon +
+      '"/></svg></span><b>' +
+      t.name +
+      "</b><small>" +
+      t.sub +
+      "</small>";
+    if (!ready) {
+      const badge = document.createElement("small");
+      badge.textContent = "В разработке";
+      title.append(badge);
+    }
+    const demo = document.createElement("button"),
+      star = document.createElement("button");
+    demo.textContent = "Пример";
+    demo.className = "example";
+    demo.onclick = () => {
+      scene(i);
+      panel.scrollIntoView({ block: "nearest" });
+    };
+    star.className = "star";
+    star.setAttribute("aria-label", "В избранное — " + t.name);
+    star.innerHTML = '<svg viewBox="0 0 24 24"><use href="#star"/></svg>';
+    star.onclick = () => {
+      const f = prefs.value.favorites;
+      prefs.update({ favorites: f.includes(id) ? f.filter((v) => v !== id) : [...f, id] });
+      filter();
+      if (card.hidden) ($("article:not([hidden]) .star") || $("#empty button")).focus();
+    };
+    card.append(title, demo, star);
+    $(".tools").append(card);
+    return card;
+  });
+  function filter() {
+    const recent = prefs.value.recent.map((id) => names.indexOf(id)),
+      fav = prefs.value.favorites.map((id) => names.indexOf(id));
+    const words = input.value.toLowerCase().trim().split(/\s+/);
+    const show: number[] = [];
+    cards.forEach((card, i) => {
+      const t = tasks[i];
+      const matches = [true, i !== 2, i === 2, recent.includes(i), fav.includes(i)][mode];
+      const hay = [t.name, t.sub, t.terms, t.key].join(" ").toLowerCase();
+      card.hidden = !matches || !words.every((w) => hay.includes(w));
+      card.style.order = String(mode === 3 ? recent.indexOf(i) : 0);
+      card.lastElementChild!.setAttribute("aria-pressed", String(fav.includes(i)));
+      if (!card.hidden) show.push(i);
+    });
+    if (mode === 3) show.sort((a, b) => recent.indexOf(a) - recent.indexOf(b));
+    cards.forEach((card, i) =>
+      card.classList.toggle("wide", show.length % 2 === 1 && show.at(-1) === i),
+    );
+    modes.forEach((b, j) => b.setAttribute("aria-pressed", String(j === mode)));
+    panel.hidden = !show.length;
+    $("#empty").hidden = !!show.length;
+    if (!show.length)
+      $("#empty p").textContent = input.value
+        ? "Ничего не найдено. Попробуйте другое слово."
+        : mode === 4
+          ? "Нажмите звезду у инструмента, чтобы добавить его сюда."
+          : "Здесь появятся недавно открытые инструменты.";
+    else if (!show.includes(active)) scene(show[0]);
+  }
+  function category(i: number) {
+    mode = i;
+    input.value = "";
+    filter();
+  }
+  modes.forEach((b, i) => (b.onclick = () => category(i === mode ? 0 : i)));
+  input.oninput = () => {
+    mode = 0;
+    filter();
+  };
+  $("#empty button").onclick = () => {
+    category(0);
+    input.focus();
+  };
+  $(".action").onclick = () => scene(active, !done);
+
+  function apply() {
+    document.documentElement.style.colorScheme = theme.value;
+    panel.classList.toggle("plain", !fox.checked);
+    art.hidden = !fox.checked;
+  }
+  settings.onchange = () => {
+    prefs.update({ theme: theme.value as typeof prefs.value.theme, fox: fox.checked });
+    apply();
+  };
+  settings.addEventListener("focusout", (e) => {
+    if (e.relatedTarget instanceof Node && !settings.contains(e.relatedTarget))
+      settings.open = false;
+  });
+  root.onkeydown = (e) => {
+    if (e.key === "Escape" && settings.open) {
+      settings.open = false;
+      $("summary").focus();
+    }
+  };
+  root.onclick = (e) => {
+    if (!settings.contains(e.target as Node)) settings.open = false;
+  };
+  function motion() {
+    if (reducedMotion.matches) stopFoxMotion();
+  }
+  function suspend() {
+    stopFoxMotion();
+    reducedMotion.removeEventListener("change", motion);
+    settings.open = false;
+    root.remove();
+  }
+  return {
+    activate(host: HTMLElement) {
+      theme.value = prefs.value.theme;
+      fox.checked = prefs.value.fox;
+      apply();
+      host.replaceChildren(root);
+      filter();
+      scene(active, done);
+      reducedMotion.addEventListener("change", motion);
+    },
+    suspend,
+    dispose: suspend,
+  };
+}
