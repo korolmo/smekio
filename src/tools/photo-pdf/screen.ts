@@ -9,9 +9,7 @@ import { photo, encode } from "./photo";
 import { prefs } from "../../app/preferences";
 import { bindInputs } from "../../app/inputs";
 import { run } from "../../app/jobs";
-import { original, type ImageRef } from "../../app/session";
 export type Row = {
-  ref: ImageRef;
   file: File;
   li: HTMLLIElement;
   turns: number;
@@ -317,7 +315,6 @@ export function createPdf() {
     if (task || $("dialog[open]")) return;
     const added = Array.from(files, (file) => ({
       file,
-      ref: original(file),
       li: document.createElement("li"),
       turns: 0,
       state: "waiting",
@@ -483,8 +480,8 @@ export function createPdf() {
       }
     }
     if (signal.aborted) return "stale";
+    // Странице нужна только выбранная версия. Ссылка на её исходник остаётся в сжатии.
     pending = input.images.map((ref) => ({
-      ref,
       file: asFile(ref),
       li: document.createElement("li"),
       turns: 0,

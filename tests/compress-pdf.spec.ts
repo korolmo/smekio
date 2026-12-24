@@ -1,10 +1,27 @@
 import { test, expect } from "./browser";
 import { download, picture } from "./files";
-test("повторяющиеся имена, пропуск ошибки, порядок, добавление и история", async ({ page }) => {
+test("повторяющиеся имена, пропуск ошибки, порядок, добавление и история", async ({
+  page,
+  browserName,
+}) => {
   test.setTimeout(45000);
   await page.goto("/#/compress");
   const a = await picture(page, 160, 120, "transparent"),
     b = await picture(page, 120, 160, "blue");
+  // В PDF уйдут JPEG. После удаления серии исходные PNG больше никому не нужны.
+  const cdp = browserName === "chromium" ? await page.context().newCDPSession(page) : null;
+  if (cdp) {
+    await page.locator("#file").evaluate((input: HTMLInputElement) => {
+      input.addEventListener(
+        "change",
+        () => {
+          const files = Array.from(input.files!, (file) => new WeakRef(file));
+          Reflect.set(window, "liveInputs", () => files.filter((ref) => ref.deref()).length);
+        },
+        { capture: true, once: true },
+      );
+    });
+  }
   await page.locator("#file").setInputFiles([a, { ...a, buffer: Buffer.from("bad") }, b]);
   await page.locator("#format").selectOption("jpeg");
   await page.locator("#color").fill("#ff0000");
@@ -51,7 +68,14 @@ test("повторяющиеся имена, пропуск ошибки, пор
   await expect(page.locator("#save")).toBeHidden();
   await expect(page.locator('#pages [data-state="ready"]')).toHaveCount(3);
   await page.goBack();
+  if (cdp) expect(await page.evaluate(() => Reflect.get(window, "liveInputs")())).toBe(3);
   await page.locator("#batchClear").click();
+  if (cdp) {
+    await expect.poll(async () => {
+      await cdp.send("HeapProfiler.collectGarbage");
+      return page.evaluate(() => Reflect.get(window, "liveInputs")());
+    }).toBe(0);
+  }
   await page.goForward();
   await expect(page.locator("#count")).toHaveText("3 страницы");
   await page.locator("#build").click();

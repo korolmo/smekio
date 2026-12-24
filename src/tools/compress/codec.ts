@@ -30,16 +30,23 @@ export const Codec = (() => {
         quality,
       );
     });
-  async function read(file: File) {
+  async function read(file: File, valid: () => boolean) {
     const { w, h, kind } = await inspectImage(file);
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.src = url;
+    if (!valid()) throw Error("Отменено");
+    // В серии декодируем без <img> и URL. Пиксели декодера нужны только до drawImage.
+    const image = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => {
+      throw Error("Фото не открылось. Проверьте файл или выберите другое.");
+    });
+    let canvas: HTMLCanvasElement;
     try {
-      await img.decode();
-      if (img.naturalWidth !== w || img.naturalHeight !== h)
+      if (!valid()) throw Error("Отменено");
+      if (image.width !== w || image.height !== h)
         throw Error("Не удалось проверить ориентацию");
-      const canvas = draw(img, w, h);
+      canvas = draw(image, w, h);
+    } finally {
+      image.close();
+    }
+    try {
       let alpha = false;
       if (kind !== "jpeg") {
         const ctx = canvas.getContext("2d")!;
@@ -52,28 +59,30 @@ export const Codec = (() => {
             }
         }
       }
-      return { canvas, kind, w, h, file, url, alpha };
+      return { canvas, kind, w, h, file, alpha };
     } catch (e) {
-      URL.revokeObjectURL(url);
-      throw e instanceof RangeError
-        ? e
-        : Error("Фото не открылось. Проверьте файл или выберите другое.");
-    } finally {
-      img.removeAttribute("src");
+      canvas.width = canvas.height = 0;
+      throw e;
     }
   }
   function draw(img: CanvasImageSource, w: number, h: number, color?: string | null) {
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
-    const ctx = c.getContext("2d")!;
-    if (color) {
-      ctx.fillStyle = color;
-      ctx.fillRect(0, 0, w, h);
+    try {
+      const ctx = c.getContext("2d");
+      if (!ctx) throw Error("Недостаточно памяти. Выберите фото меньшего размера.");
+      if (color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, w, h);
+      return c;
+    } catch (e) {
+      c.width = c.height = 0;
+      throw e;
     }
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, 0, 0, w, h);
-    return c;
   }
   function reduceColors(c: HTMLCanvasElement) {
     const ctx = c.getContext("2d")!,

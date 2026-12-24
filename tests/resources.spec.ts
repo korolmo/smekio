@@ -1,5 +1,123 @@
 import { test, expect } from "./browser";
-import { picture } from "./files";
+import { download, picture } from "./files";
+
+test("серия без предпросмотра не создаёт URL оригиналов и освобождает декодер до записи", async ({
+  page,
+}) => {
+  await page.goto("/#/compress");
+  const file = await picture(page, 600, 400, "blue", "a.jpg", "image/jpeg");
+  await page.locator('[data-mode="manual"]').click();
+  await page.locator("#file").setInputFiles([file, { ...file, name: "b.jpg" }]);
+  await page.evaluate(() => {
+    const create = URL.createObjectURL.bind(URL);
+    const decode = window.createImageBitmap.bind(window);
+    const encode = HTMLCanvasElement.prototype.toBlob;
+    let originals = 0;
+    const images: ImageBitmap[] = [];
+    const canvases: HTMLCanvasElement[] = [];
+    const openDuringEncoding: number[] = [];
+    URL.createObjectURL = (blob) => {
+      if (blob instanceof File) originals++;
+      return create(blob);
+    };
+    window.createImageBitmap = (async (...args: Parameters<typeof createImageBitmap>) => {
+      const bitmap = await decode(...args);
+      images.push(bitmap);
+      return bitmap;
+    }) as typeof createImageBitmap;
+    HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+      canvases.push(this);
+      openDuringEncoding.push(images.filter((b) => b.width).length);
+      encode.call(this, callback, ...args);
+    };
+    Reflect.set(window, "batchResources", () => ({
+      originals,
+      openDuringEncoding,
+      sizes: canvases.map((c) => c.width * c.height),
+    }));
+  });
+  await page.locator("#batchApply").click();
+  await expect(page.locator("#batchZip[href]")).toBeVisible();
+  await expect(page.locator("#batchList li[data-state=ready]")).toHaveCount(2);
+  expect(await page.evaluate(() => Reflect.get(window, "batchResources")())).toEqual({
+    originals: 0,
+    openDuringEncoding: [0, 0],
+    sizes: [0, 0],
+  });
+  const bytes = await download(page, page.locator("#batchList a").first());
+  expect(bytes.readUInt16BE()).toBe(0xffd8);
+  expect(await page.evaluate(async (data) => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(data)], { type: "image/jpeg" }));
+    try {
+      return [image.width, image.height];
+    } finally {
+      image.close();
+    }
+  }, [...bytes])).toEqual([600, 400]);
+});
+
+test("очистка во время чтения заголовка не запускает отрисовку старого кадра", async ({ page }) => {
+  await page.goto("/#/compress");
+  const old = await picture(page, 710, 480);
+  const next = await picture(page, 210, 140);
+  await page.locator("#file").setInputFiles([old, old]);
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = async function () {
+      Blob.prototype.arrayBuffer = read;
+      const data = await read.call(this);
+      await new Promise<void>((resume) => Reflect.set(window, "resumeHeader", resume));
+      return data;
+    };
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    const widths: number[] = [];
+    Reflect.set(window, "drawnWidths", widths);
+    CanvasRenderingContext2D.prototype.drawImage = new Proxy(draw, {
+      apply(target, ctx, args) {
+        widths.push(ctx.canvas.width);
+        return Reflect.apply(target, ctx, args);
+      },
+    });
+  });
+  await page.locator("#batchApply").click();
+  await page.waitForFunction(() => Reflect.has(window, "resumeHeader"));
+  page.once("dialog", (d) => d.accept());
+  await page.locator("#clear-session").click();
+  await expect(page.locator("#choose")).toBeVisible();
+  await page.locator("#file").setInputFiles([next, next]);
+  await page.locator("#batchApply").click();
+  await page.evaluate(() => Reflect.get(window, "resumeHeader")());
+  await expect(page.locator("#batchZip[href]")).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "drawnWidths"))).not.toContain(710);
+  expect((await download(page, page.locator("#batchList a").first())).equals(next.buffer)).toBe(true);
+});
+
+test("отмена серии закрывает запоздалый bitmap и не публикует копию", async ({ page }) => {
+  await page.goto("/#/compress");
+  const file = await picture(page);
+  await page.locator("#file").setInputFiles([file, file]);
+  await page.evaluate(() => {
+    const decode = window.createImageBitmap.bind(window);
+    window.createImageBitmap = (async (...args: Parameters<typeof createImageBitmap>) => {
+      window.createImageBitmap = decode;
+      const bitmap = await decode(...args);
+      Reflect.set(window, "lateBitmap", bitmap);
+      await new Promise<void>((resume) => Reflect.set(window, "resumeBitmap", resume));
+      return bitmap;
+    }) as typeof createImageBitmap;
+  });
+  await page.locator("#batchApply").click();
+  await page.waitForFunction(() => Reflect.has(window, "resumeBitmap"));
+  await page.locator("#batchCancel").click();
+  await page.evaluate(() => Reflect.get(window, "resumeBitmap")());
+  await page.waitForFunction(() => Reflect.get(window, "lateBitmap").width === 0);
+  await expect(page.locator("#batchList li[data-state=cancelled]")).toHaveCount(2);
+  await expect(page.locator("#batchList a[href], #batchZip[href]")).toHaveCount(0);
+  await page.locator("#batchRetry").click();
+  await expect(page.locator("#batchZip[href]")).toBeVisible();
+  await expect(page.locator("#batchList li[data-state=ready]")).toHaveCount(2);
+});
+
 test("расчёт не возвращается после закрытия, переход на пустой инструмент снимает старое состояние", async ({
   page,
 }) => {

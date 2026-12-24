@@ -41,7 +41,7 @@ export function createCompression() {
         ? unit(n / 1000) + " КБ"
         : unit(Math.ceil(n / 1000) / 1000) + " МБ";
   const kindName = (k: string) => (k === "jpeg" ? "JPG" : k.toUpperCase());
-  let src: Source | null = null,
+  let src: (Source & { url: string }) | null = null,
     result: (Result & { ref: ImageRef; kind: string; url: string }) | null = null;
   let mode = "limit",
     preset = "500",
@@ -204,15 +204,15 @@ export function createCompression() {
     show("#error", false);
     notice("Открываем фото…", "Проверяем формат и размеры.");
     try {
-      const next = await job(() => Codec.read(file), life.signal);
+      const next = await job(() => Codec.read(file, () => ticket === generation), life.signal);
       if (ticket !== generation) {
         release(next);
-        URL.revokeObjectURL(next.url);
         return;
       }
-      if (src) URL.revokeObjectURL(src.url);
-      src = next;
       release(next);
+      const url = URL.createObjectURL(file);
+      if (src) URL.revokeObjectURL(src.url);
+      src = { ...next, url };
       zoom = false;
       $("#accept").checked = false;
       text("#name", file.name);
@@ -442,8 +442,7 @@ export function createCompression() {
           !source.canvas.width &&
           !(opt.mode === "limit" && source.kind === opt.kind && source.file.size <= opt.limit)
         ) {
-          const decoded = await Codec.read(source.file);
-          URL.revokeObjectURL(decoded.url);
+          const decoded = await Codec.read(source.file, () => ticket === generation);
           if (ticket !== generation) {
             release(decoded);
             throw Error("Отменено");

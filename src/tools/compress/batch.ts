@@ -23,7 +23,7 @@ export async function compressRow(
   valid: () => boolean,
 ) {
   const file = row.input.original,
-    source = await Codec.read(file);
+    source = await Codec.read(file, valid);
   try {
     if (!valid()) return;
     const kind = format || source.kind,
@@ -45,7 +45,6 @@ export async function compressRow(
     const name = file.name.replace(/\.[^.]*$/, "") + "-копия." + (kind === "jpeg" ? "jpg" : kind);
     return { ...result, kind, name, ref: derive(row.input, result.blob, name, "compressed") };
   } finally {
-    URL.revokeObjectURL(source.url);
     source.canvas.width = source.canvas.height = 0;
   }
 }
