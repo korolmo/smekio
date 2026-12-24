@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Смекио · Архитектурный аудит шести инструментов · 17.1</title>
+<style>
+:root{--ink:#172343;--dim:#4d5974;--blue:#293db5;--line:#d7deec;--paper:#f6f7fb;--teal:#086448;--mint:#e1f6eb;--red:#a12c3c;--amber:#784404}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.53 "Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+main,header,footer{width:min(1120px,92%);margin:auto}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:3px solid #aa4800;outline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:target{scroll-margin-top:1.5rem}
+.skip{position:absolute;top:-8rem;left:5%;padding:12px;background:white;z-index:2}
+.skip:focus{top:12px}
+header,nav,.brand,.tags,.key,footer,.index a,.unit{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{font-size:21px;font-weight:750;gap:10px;letter-spacing:-.03em}
+.brand span{font-size:14px;letter-spacing:.03em;color:var(--dim);padding-left:12px;border-left:1px solid var(--line)}
+nav a,footer a,.decision a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;font-size:15px}
+nav{column-gap:24px}
+h1,h2,h3,p,figure,dl,dd,ul{margin:0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.038em;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,63px);margin:18px 0 22px}
+h2{font-size:clamp(29px,3.8vw,42px)}
+h3{font-size:clamp(24px,3vw,32px)}
+code,.num{font-family:Consolas,"Courier New",monospace;font-size:.92em;letter-spacing:0}
+.label,.caption,.num{font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.hero{display:grid;grid-template-columns:1.13fr 1fr;gap:5%;align-items:center;padding:46px 0 36px}
+.lead{font-size:clamp(18px,2vw,21px);line-height:1.45;max-width:45ch}
+.meta,.refs,.muted,footer,details{font-size:15px;color:var(--dim)}
+.meta{margin-top:24px}
+.map{background:#1b2b65;color:white;padding:22px 26px;border-radius:22px}
+.map svg{width:100%;display:block;max-height:274px;margin:12px auto}
+.map figcaption{font-size:14px;color:#e2e8ff}
+.map .label{color:#cffb77}
+.index{display:grid;grid-template-columns:1fr 1fr;gap:0 36px;border-block:1px solid #adb9d0}
+.index a{justify-content:space-between;padding:14px 0;gap:8px;font-weight:650;text-decoration:none}
+.index a:nth-child(-n+2){border-bottom:1px solid var(--line)}
+.index a:hover span:nth-child(2){text-decoration:underline}
+.index a span:nth-child(2){flex:1}
+.index small{color:var(--dim);font-weight:500;font-size:14px}
+section{margin-top:62px}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.key{color:var(--dim);font-size:14px;gap:8px 18px;margin:15px 0}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key i{display:inline-block;width:19px;height:13px;border:1px solid #71819e;border-radius:3px}
+.key .fill{background:var(--blue);border:0}
+.key .dash{height:0;border:0;border-top:2px dashed #687493}
+.key b{color:var(--red);font-size:20px;line-height:1}
+article,.evidence,details{background:white;border:1px solid var(--line);border-radius:20px}
+article{padding:clamp(17px,3vw,36px);margin-top:22px}
+.tags{gap:9px;font-size:14px;font-weight:600;margin-bottom:14px;color:var(--dim)}
+.tags strong{background:var(--mint);color:var(--teal);border-radius:7px;padding:4px 10px}
+.tags .explore{background:#fff0d6;color:var(--amber)}
+.tags .num{margin-right:5px}
+article h3+p{margin:12px 0;color:#37435e;max-width:92ch}
+.refs{line-height:1.5}
+.refs code{display:inline;background:#f2f4fa;box-decoration-break:clone;padding:2px 3px}
+.pair,.notes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pair{margin:24px 0}
+.pair figure{padding:18px;background:#f4f6fa;border-radius:14px;display:flex;flex-direction:column;gap:12px}
+.pair figure+figure{background:#eef1ff}
+.pair figcaption{font-size:13px;text-transform:uppercase;font-weight:700;letter-spacing:.09em;color:var(--dim)}
+.pair figure+figure figcaption{color:var(--blue)}
+.flow{display:grid;align-content:center;gap:9px;flex:1;text-align:center;font-size:15px;font-weight:600}
+.split,.triple{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+.box,.deep{padding:10px 6px;border-radius:9px;background:white;border:1px solid #94a1ba;display:grid;align-content:center}
+.deep{background:var(--blue);color:white;border:2px solid var(--blue);padding:14px 8px}
+.deep small{color:#ecedff;font-size:14px;font-weight:400}
+.hot{color:var(--red);border-color:#d29da6}
+.seam{border-top:2px dashed #8390a9;margin:3px 4px 0;padding-top:8px}
+.arrow{color:var(--red);font-size:14px}
+.notes{gap:16px 32px}
+.notes h4{margin:0 0 6px;font-size:17px}
+.notes p,.test{font-size:16px}
+.notes ul{padding-left:20px;margin-top:8px;color:var(--dim);font-size:15px}
+.test{border-top:1px solid var(--line);padding-top:15px;margin-top:20px}
+.test strong,.notes h4{color:var(--blue)}
+.notes div+div h4{color:var(--amber)}
+details{padding:0 18px;border-radius:12px;margin:16px 0}
+summary{cursor:pointer;font-weight:650;min-height:44px;padding:12px 0;color:var(--ink)}
+details p{padding:0 0 16px}
+.evidence{margin:23px 0}
+.unit{display:grid;grid-template-columns:1fr 1.5fr 1.45fr;gap:20px;padding:22px 24px;align-items:start;font-size:16px}
+.unit+.unit{border-top:1px solid var(--line)}
+.unit h3{font-size:21px;line-height:1.25;letter-spacing:-.02em}
+.unit code{color:var(--dim);font-size:14px;display:block;margin-top:6px}
+.unit b{color:var(--teal)}
+.unit>*,.hero>*,.notes>*,.pair>*,.flow>*{min-width:0}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:22px}
+.rules dt{font-weight:700;margin-bottom:6px;color:var(--blue)}
+.rules dd{font-size:16px}
+.decision{background:#1b2b65;color:white;border-radius:20px;padding:clamp(22px,4vw,48px)}
+.decision .label,.decision a{color:#cffb77}
+.decision h2{margin:12px 0 16px}
+.decision p{max-width:78ch}
+.decision a{margin-top:12px}
+.decision a:focus-visible{outline-color:white}
+footer{padding:24px 0 36px;border:0}
+@media(max-width:900px){
+ .hero{grid-template-columns:1fr 1fr;gap:24px}
+ .map{padding:18px}
+ .unit{grid-template-columns:1fr 1fr}
+ .unit>div{grid-column:1/-1}
+ .unit h3,.unit div code{display:inline;margin-right:8px}
+ .index small{display:none}
+ .triple{grid-template-columns:1fr}
+}
+@media(max-width:730px){
+ .hero,.index,.notes,.pair,.unit,.rules{grid-template-columns:minmax(0,1fr)}
+ .hero{padding:28px 0}
+ .map svg{max-width:410px}
+ .index a:nth-child(3){border-bottom:1px solid var(--line)}
+ header{gap:4px;padding:15px 0 6px}
+ nav{column-gap:16px;row-gap:0}
+ nav a{font-size:14px}
+ .unit{gap:12px;padding:19px}
+ .pair figure{padding:14px}
+ .triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+ section{margin-top:42px}
+ .tags{font-size:13px}
+}
+@media(max-width:440px){
+ .map{padding:16px 10px}
+ .map .label,.map figcaption{margin-inline:6px}
+ .triple{grid-template-columns:1fr}
+ .flow{font-size:14px}
+ .brand span{letter-spacing:0;font-size:13px}
+ .index a{font-size:16px}
+ .pair{margin:18px 0}
+}
+@media(forced-colors:active){.deep,.box,.map,.decision{border:2px solid CanvasText}.map svg{forced-color-adjust:none;background:#1b2b65}}
+@media print{
+ @page{size:A4;margin:13mm}
+ body{font-size:10pt;background:white;print-color-adjust:exact}
+ header,main,footer{width:100%}
+ nav,.skip,footer,details,.decision a{display:none}
+ .hero,.index,.pair,.notes{grid-template-columns:1fr 1fr}
+ .hero{padding:20px 0}
+ h1{font-size:29pt}h2{font-size:20pt}h3{font-size:17pt}
+ .lead,.notes p,.test,.unit,.rules dd,.refs,.muted{font-size:10pt}
+ article,.unit,.rules,.decision,figure{break-inside:avoid}
+ article{padding:15px}
+ section{margin-top:24px}
+ .section-head,h2{break-after:avoid}
+ .pair figure{padding:12px}
+ .pair,.test{margin:12px 0}
+ .flow,.unit code,.notes ul{font-size:9pt}
+ .triple,.rules{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .unit{grid-template-columns:1fr 1.5fr 1.5fr;padding:12px;gap:12px}
+ .unit>div{grid-column:auto}
+ .unit h3{font-size:12pt}
+ .unit div code{display:block}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#ideas">К предложениям</a>
+<header>
+ <div class="brand"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 96 96"><rect width="96" height="96" rx="24" fill="#283BB4"/><path d="M56 21H36C16 21 15 46 35 46L55 50C75 50 74 75 54 75H26" fill="none" stroke="white" stroke-width="14" stroke-linecap="round"/><path fill="#CCFA69" d="M76 4C78 20 80 22 94 25C80 28 78 30 76 46C73 30 71 28 58 25C71 22 73 20 76 4Z"/></svg>Смекио <span>Этап 17.1</span></div>
+ <nav aria-label="Разделы отчёта"><a href="#ideas">Предложения</a><a href="#checks">Проверки</a><a href="#first">С чего начать</a></nav>
+</header>
+<main>
+ <div class="hero">
+  <div>
+   <div class="label">Архитектурный аудит · 25 декабря 2026</div>
+   <h1>Где убрать дубли в шести инструментах</h1>
+   <p class="lead">Первым стоит объединить списки инструментов. Каждую задачу по-прежнему проверяем отдельно, от входа по ссылке до готового результата.</p>
+   <p class="meta">Срез <code>1756b32</code> · После добавления сканера<br>Четыре предложения на выбор. Код приложения не менялся.</p>
+  </div>
+  <figure class="map">
+   <div class="label">Передача готовых копий</div>
+   <svg viewBox="0 0 370 234" role="img" aria-labelledby="graphTitle graphDesc">
+    <title id="graphTitle">Шесть направлений явной передачи</title>
+    <desc id="graphDesc">Сжатие передаёт копию в замеры, скрытие данных, изменение размера или Фото в PDF. Замеры передают экспорт в сжатие. Сканер передаёт один скан в Фото в PDF.</desc>
+    <defs><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="#cffb77"/></marker></defs>
+    <g fill="#304483" stroke="#7186c2"><rect x="4" y="6" width="148" height="48" rx="11"/><rect x="4" y="93" width="148" height="48" rx="11" fill="#425bba"/><rect x="4" y="180" width="148" height="48" rx="11"/><rect x="218" y="6" width="148" height="48" rx="11"/><rect x="218" y="93" width="148" height="48" rx="11"/><rect x="218" y="180" width="148" height="48" rx="11"/><path d="M229 180H355Q366 180 366 191V217Q366 228 355 228H229Q218 228 218 217V191Q218 180 229 180Z" fill="#cffb77" stroke="none"/></g>
+    <g text-anchor="middle" fill="white" font-size="17" font-weight="600"><text x="78" y="36">Замеры</text><text x="78" y="123">Сжатие</text><text x="78" y="210">Сканер</text><text x="292" y="36">Скрытие</text><text x="292" y="123">Размер</text><text x="292" y="210" fill="#172343">Фото в PDF</text></g>
+    <g fill="none" stroke="#cffb77" stroke-width="2.4" marker-end="url(#tip)"><path d="M66 56V89"/><path d="M90 91V58"/><path d="M154 105H174Q185 105 185 94V41Q185 30 196 30H214"/><path d="M154 117H214"/><path d="M154 129H174Q185 129 185 140V184Q185 195 196 195H214"/><path d="M154 212H214"/></g>
+   </svg>
+   <figcaption>Стрелка означает действие человека. Переход по адресу только открывает экран. Все страницы хранит «Фото в PDF».</figcaption>
+  </figure>
+ </div>
+ <div class="index" role="navigation" aria-label="Порядок рассмотрения">
+  <a href="#catalog"><span class="num">01</span><span>Состав мастерской</span><small>Шесть входов</small> ↓</a>
+  <a href="#copy"><span class="num">02</span><span>Имя готовой копии</span><small>Сжатие</small> ↓</a>
+  <a href="#frame"><span class="num">03</span><span>Чтение кадра</span><small>Сканер</small> ↓</a>
+  <a href="#receive"><span class="num">04</span><span>Приём одной версии</span><small>Два получателя</small> ↓</a>
+ </div>
+ <section id="ideas" aria-labelledby="ideas-title">
+  <div class="section-head"><h2 id="ideas-title">Что можно объединить</h2><span class="muted">По порядку рассмотрения · Пути от корня Смекио</span></div>
+  <div class="key"><span><i></i>Модуль</span><span><i class="fill"></i>Общий модуль с правилами</span><span><i class="dash"></i>Место разделения</span><span><b>↓</b>Дублирование</span></div>
+  <details>
+   <summary>Как оценивались предложения</summary>
+   <p>Глубина модуля (depth) зависит от того, сколько правил скрывает реализация (implementation) за простым интерфейсом (interface). Мысленно убираем модуль (module). Если правила приходится восстанавливать в нескольких местах, модуль полезен (deep). Если исчезает лишь пересылка аргументов, модуль поверхностный (shallow).</p>
+   <p>В каждой схеме важны место изменения правила (locality) и число сценариев, которые его используют (leverage). Там, где поведение различается, сохраняем точку разделения (seam) и конкретный адаптер (adapter) каждого инструмента. Для одного способа работы дополнительная абстракция не нужна.</p>
+  </details>
+  <article id="catalog" aria-labelledby="catalog-title">
+   <div class="tags"><span class="num">01</span><strong>Рекомендую</strong> В памяти вкладки · Низкий риск</div>
+   <h3 id="catalog-title">Задать состав мастерской в одном месте</h3>
+   <p>Все четыре перечня сейчас совпадают по составу. При добавлении инструмента легко открыть маршрут и забыть разрешить его в избранном. Приведение <code>as Id</code> скрывает часть таких ошибок от TypeScript.</p>
+   <div class="refs"><code>src/app/registry.ts:9–18</code> · <code>preferences.ts:1–2,16–19</code> · <code>session.ts:1</code> · <code>workshop.ts:6–126,242</code> · <code>router.ts:2–9</code></div>
+   <div class="pair">
+    <figure>
+     <figcaption>Сейчас · четыре перечня</figcaption>
+     <div class="flow">
+      <div class="split"><div class="box">Маршруты<br><code>registry</code></div><div class="box">Настройки<br><code>ids</code></div></div>
+      <div class="arrow">↕ Один состав сверяется вручную</div>
+      <div class="split"><div class="box">Карточки<br><code>tasks</code></div><div class="box">Тип сеанса<br><code>Tool</code></div></div>
+     </div>
+    </figure>
+    <figure>
+     <figcaption>Предложение · один источник</figcaption>
+     <div class="flow">
+      <div class="deep">Реестр инструментов<small>6 стабильных ID и отложенная загрузка</small></div>
+      <div class="seam">Из ключей выводятся допустимые ID</div>
+      <div class="triple"><div class="box">Маршруты</div><div class="box">Настройки</div><div class="box">Карточки</div></div>
+     </div>
+    </figure>
+   </div>
+   <div class="notes">
+    <div><h4>Что изменить</h4><p>Вывести тип и проверку ID из ключей реестра инструментов. Убрать неиспользуемый <code>Tool</code>. Проверять полноту карточек по ключам. Порядок показа, категории и примеры оставить в мастерской.</p>
+    <ul><li>Состав меняется в одном модуле.</li><li>Три потребителя используют одни ключи.</li></ul></div>
+    <div><h4>Что можно сломать</h4><p><code>tools</code> обозначает каталог. Его нельзя записывать в недавние. Статический импорт экранов или примеров утяжелит прямой вход. Допустимые получатели в <code>transfer.ts</code> по-прежнему задаются явно.</p></div>
+   </div>
+   <p class="test"><strong>Критерий.</strong> В тесте задать шесть ожидаемых адресов независимо от реестра. Сверить точное множество ссылок, отсутствие дублей и восстановление каждого ID после перезагрузки. Удаление одной карточки должно выявляться. На прямом входе загружается один экран, в каталоге ни одного модуля <code>screen</code>.</p>
+  </article>
+  <article id="copy" aria-labelledby="copy-title">
+   <div class="tags"><span class="num">02</span><strong>Рекомендую</strong> В памяти вкладки · Низкий риск</div>
+   <h3 id="copy-title">Назвать сжатую копию один раз</h3>
+   <p>В Chrome после преобразования <code>sample.png</code> в JPEG ссылка предлагает <code>sample-копия.jpg</code>. При передаче в «Изменить размер и формат» видим <code>sample-копия.jpeg</code>. Оба расширения допустимы, но одна версия выглядит как два файла.</p>
+   <div class="refs"><code>src/tools/compress/screen.ts:350–368,426–427,491–497,594–596</code> · <code>batch.ts:35–46</code> · <code>zip.ts:23–34</code> · <code>src/app/session.ts:14–25</code></div>
+   <div class="pair">
+    <figure>
+     <figcaption>Сейчас · три решения об имени</figcaption>
+     <div class="flow">
+      <div class="box">Один JPEG из сжатия</div>
+      <div class="arrow">↓ Имя вычисляется дважды</div>
+      <div class="split"><div class="box hot">Скачать · .jpg</div><div class="box hot">Передать · .jpeg</div></div>
+      <div class="box">Строка серии отдельно выбирает .jpg</div>
+     </div>
+    </figure>
+    <figure>
+     <figcaption>Предложение · одно имя на версию</figcaption>
+     <div class="flow">
+      <div class="split"><div class="box">Один снимок</div><div class="box">Строка серии</div></div>
+      <div class="deep">Готовая копия<small>Имя .jpg · байты · ID версии</small></div>
+      <div class="seam">Скачать · Поделиться · Передать</div>
+      <div class="box">ZIP устраняет совпадения внутри архива</div>
+     </div>
+    </figure>
+   </div>
+   <div class="notes">
+    <div><h4>Что изменить</h4><p>Внутри сжатия собирать имя и ссылку на версию вместе. Брать имя из готовой копии также для скачивания и отправки. Предлагаю <code>.jpg</code> по образцу текущего скачивания и серии.</p>
+    <ul><li>Одна правка для двух режимов.</li><li>Отправка не читает имя из HTML.</li></ul></div>
+    <div><h4>Что можно сломать</h4><p>Неудачная попытка нужна для сравнения, передавать её нельзя. При превышении лимита сохранить варианты повтора. Уникальные имена ZIP остаются задачей <code>unique</code>. Одинаковые имена никогда не объединяют версии.</p></div>
+   </div>
+   <p class="test"><strong>Критерий.</strong> Для JPG, PNG и WebP сравнить предложенное имя и байты скачивания с принятыми у получателя без преобразования. Повторить для строки серии. Два одноимённых входа дают две записи ZIP. На один байт сверх лимита передача недоступна.</p>
+  </article>
+  <article id="frame" aria-labelledby="frame-title">
+   <div class="tags"><span class="num">03</span><strong>Рекомендую</strong> Локальная обработка Canvas · Средний риск</div>
+   <h3 id="frame-title">Читать заголовок один раз за открытие кадра</h3>
+   <p>Сканер вызывает <code>inspectImage</code> для расчёта рабочей копии. Внутри <code>render</code> тот же файл проверяется снова. В пробе с PNG зафиксированы два чтения с нулевого смещения и одно декодирование.</p>
+   <div class="refs"><code>src/tools/scanner/input.ts:26–52</code> · <code>src/media/raster.ts:10–29</code> · <code>src/media/inspect.ts:2–12,46–53</code> · <code>src/photo.ts:14–17</code></div>
+   <div class="pair">
+    <figure>
+     <figcaption>Сейчас · одно открытие PNG</figcaption>
+     <div class="flow">
+      <div class="box hot">Сканер · чтение № 1</div>
+      <div>Расчёт рабочих размеров</div>
+      <div class="arrow">↓ Файл снова проходит проверку</div>
+      <div class="box hot">Модуль растра · чтение № 2</div>
+      <div>Декодирование → холст</div>
+     </div>
+    </figure>
+    <figure>
+     <figcaption>Предложение · одна проверка внутри операции</figcaption>
+     <div class="flow">
+      <div class="box">Сканер · вход до 20 МиБ</div>
+      <div class="deep">Открытие рабочего растра<small>Заголовок → размер → декодирование<br>Сверка ориентации → холст → закрытие bitmap</small></div>
+      <div class="seam">Сканер · границы листа и цвет</div>
+      <div class="box">PDF заново проверяет полученный PNG</div>
+     </div>
+    </figure>
+   </div>
+   <div class="notes">
+    <div><h4>Что изменить</h4><p>Сосредоточить чтение и расчёт размера в одной операции модуля растра. Сохранить выбор размера для сканера через <code>targetSize</code> и отказ при стороне меньше двух пикселей. Проверенные сведения живут только до завершения операции.</p>
+    <ul><li>Один разбор контейнера на открытие.</li><li>Закрытие декодера остаётся общим.</li></ul></div>
+    <div><h4>Что можно сломать</h4><p>Глобальный кеш или флаг «уже проверено» позволит пропустить проверку другой версии. Сохранить отмену до и после декодирования, сверку размеров и <code>close()</code> при ошибке. Проверка прозрачности скана идёт на рабочей копии, у PDF на исходном bitmap.</p></div>
+   </div>
+   <p class="test"><strong>Критерий.</strong> Повторить пробу на том же простом PNG. Ожидается одно чтение с начала и одно декодирование. Для EXIF, анимации, повреждения и отмены проверять соответствующий результат, без ограничения числа фрагментов. Повторный вход должен восстановить углы. Ускорение и экономия памяти не измерялись.</p>
+  </article>
+  <article id="receive" aria-labelledby="receive-title">
+   <div class="tags"><span class="num">04</span><strong class="explore">Стоит изучить</strong> В памяти вкладки · Средний риск</div>
+   <h3 id="receive-title">Согласовать приём одной версии в двух инструментах</h3>
+   <p>Изменение размера и скрытие данных в одинаковом порядке проверяют адрес, отмену, ID и согласие на замену. Если это правило меняется, исправление приходится повторять. Расхождения в поведении пока не обнаружено.</p>
+   <div class="refs"><code>src/tools/resize/screen.ts:148–166,233–242</code> · <code>src/tools/hide/screen.ts:82–99,192–200</code> · <code>src/app/jobs.ts:1–12</code> · <code>src/app/transfer.ts:2–9</code></div>
+   <div class="pair">
+    <figure>
+     <figcaption>Сейчас · два приёмника</figcaption>
+     <div class="flow">
+      <div class="split"><div class="box">Размер</div><div class="box">Скрытие</div></div>
+      <div class="split"><div class="box hot">Сигнал → ID<br>Согласие → File</div><div class="box hot">Сигнал → ID<br>Согласие → File</div></div>
+      <div class="arrow">↓ Одно правило в двух местах</div>
+      <div class="split"><div class="box">Открыть фото</div><div class="box">Отрисовать фото</div></div>
+     </div>
+    </figure>
+    <figure>
+     <figcaption>Предложение · два адаптера</figcaption>
+     <div class="flow">
+      <div class="box">Версия из сжатия</div>
+      <div class="deep">Приём одной копии<small>Отмена · повтор ID · решение о замене · очередь</small></div>
+      <div class="seam">Каждый получатель сам проверяет файл</div>
+      <div class="split"><div class="box">Размер<br>Пропорции</div><div class="box">Скрытие<br>Области</div></div>
+     </div>
+    </figure>
+   </div>
+   <div class="notes">
+    <div><h4>Когда объединять</h4><p>Если потребуется менять правило замены, вынести общий порядок действий. Текст подтверждения, проверку файла и применение результата оставить каждому адаптеру. Новая версия становится текущей только при успехе.</p>
+    <ul><li>Одно правило повтора для двух входов.</li><li>Ошибки остаются у своего получателя.</li></ul></div>
+    <div><h4>Где остановиться</h4><p>Замеры проверяют кандидата до подтверждения и защищают черновик. PDF добавляет страницы. Сканер умеет прервать восстановление новым кадром. Общий приёмник для всех потребует переключателей. Если появятся такие условия, сохранить два простых пути.</p></div>
+   </div>
+   <p class="test"><strong>Критерий.</strong> Для каждого получателя отдельно передать версию A повторно, затем другую с тем же именем. При отказе, повреждении или позднем ответе после отмены сохраняются прежние размеры либо области и доступная копия. После успешной замены прежняя ссылка исчезает.</p>
+  </article>
+ </section>
+ <section id="checks" aria-labelledby="checks-title">
+  <div class="section-head"><h2 id="checks-title">Что проверено по каждому входу</h2><span class="label">6 из 6 · Chrome 159</span></div>
+  <p>Для каждого инструмента открыта новая страница с прямой ссылкой. На входе один синтетический красный PNG размером 320 × 200 пикселей. В каждом случае до перехода загружен только один модуль экрана.</p>
+  <div class="evidence">
+   <div class="unit">
+    <div><h3>Размеры на фото</h3><code>#/measure</code></div>
+    <p><b>В Chrome.</b> Введено 94 с клавиатуры. Подготовлено превью 320 × 200, кнопка скачивания стала доступна.</p>
+    <p>По коду проверены защита черновика и сверка ревизии экспорта. Оставить отдельный загрузчик JPG/PNG и ввод замеров человеком.<code>measure/screen.ts:398–481,695–752<br>tests/photo.spec.ts · export.spec.ts</code></p>
+   </div>
+   <div class="unit">
+    <div><h3>Сжатие фотографий</h3><code>#/compress</code></div>
+    <p><b>В Chrome.</b> Готовый JPEG сохранил 320 × 200. После передачи в изменение размера обнаружены два варианта расширения.</p>
+    <p>По коду сверены лимит одной копии, готовность строки и отзыв старого ZIP. Ошибочные строки исключаются из архива.<code>compress/screen.ts:627–661,736–825<br>tests/compress.spec.ts · batch.spec.ts</code></p>
+   </div>
+   <div class="unit">
+    <div><h3>Фото в PDF</h3><code>#/photo-pdf</code></div>
+    <p><b>В Chrome.</b> Из исходного PNG собран файл типа <code style="display:inline">application/pdf</code>. В дереве страниц указана одна страница.</p>
+    <p>Прослежены согласие на добавление, очередь, лимит 64 МиБ для суммы JPEG и выдача файла после сборки.<code>photo-pdf/screen.ts:351–380,401–451,463–505<br>tests/pdf.spec.ts · pdf-errors.spec.ts</code></p>
+   </div>
+   <div class="unit">
+    <div><h3>Размер и формат</h3><code>#/resize</code></div>
+    <p><b>В Chrome.</b> При вводе ширины 160 готовый PNG декодирован как 160 × 100. Пропорции сохранены.</p>
+    <p>Проверены округление от исходника и сброс согласия на белый фон. При неизменных параметрах сохраняются исходные байты.<code>resize/screen.ts:101–111,173–209<br>tests/resize.spec.ts · webp.spec.ts</code></p>
+   </div>
+   <div class="unit">
+    <div><h3>Скрыть данные</h3><code>#/hide</code></div>
+    <p><b>В Chrome.</b> Выделен весь кадр с клавиатуры. В PNG 320 × 200 пиксель (20, 20) стал полностью чёрным и непрозрачным.</p>
+    <p>Проверены округление границ наружу и фильтрация блоков PNG. Обычный экспорт изображения не заменяет очистку метаданных.<code>hide/selection.ts:4–8 · hide/png.ts:5–34<br>tests/hide.spec.ts</code></p>
+   </div>
+   <div class="unit">
+    <div><h3>Сканер</h3><code>#/scanner</code></div>
+    <p><b>В Chrome.</b> Выровнен однотонный кадр. После передачи скана в пустой список и сборки в PDF одна страница.</p>
+    <p>Прослежены возврат к углам, восстановление из файла и передача одной PNG-копии. Улучшение берёт исходные пиксели выровненного кадра.<code>scanner/screen.ts:88–146,173–177,192–211<br>tests/scanner.spec.ts · scanner-session.spec.ts</code></p>
+   </div>
+  </div>
+  <p class="muted">Пути экранов указаны относительно <code>src/tools/</code>. Названные файлы в <code>tests/</code> — существующие проверки для повторного прогона при изменении кода. Здесь выполнены отдельные пробы, полный набор тестов не запускался.</p>
+  <details>
+   <summary>Как воспроизвести наблюдения и где пределы проверки</summary>
+   <p>Срез <code>1756b32762ac4b971b62581e0c8c8403bbb35b00</code>. Собрать Vite в памяти с <code>build.write = false</code>. В Playwright открыть Chrome без сети, выдавать ресурсы сборки через перехват локальных GET. Ошибок страницы и обращений к посторонним ресурсам в итоговом прогоне не зафиксировано.</p>
+   <p>Создать красный холст 320 × 200 и сохранить PNG как <code>sample.png</code>. Для сжатия дождаться появления снимка, выбрать JPG, сопоставить атрибут <code>download</code> с отображаемым именем после передачи. Первая проба с ожиданием 5 с истекла. Повтор с ожиданием готовности входа и пределом 40 с прошёл. Причина задержки не установлена.</p>
+   <p>В сканере до выбора файла посчитать вызовы <code>File.slice</code> с началом 0 и <code>createImageBitmap</code> для этого имени до отправки скана. Это диагностический замер на одном PNG. Он не означает двойного декодирования. Проверка PDF по <code>/Count</code> не оценивает качество изображения. Камера, физические устройства, системная отправка и пиковая память в эти пробы не входили.</p>
+  </details>
+ </section>
+ <section aria-labelledby="keep">
+  <h2 id="keep">Какие правила сохранить</h2>
+  <dl class="rules">
+   <div><dt>01 · Сеанс вкладки</dt><dd>Один документ, один активный экран и общая очередь тяжёлых операций. Файлы обрабатываются локально. В хранилище остаются только настройки. При уходе освобождаются временные ресурсы, при очистке удаляется работа.</dd></div>
+   <div><dt>02 · Выбор версии</dt><dd>Передачу запускает человек. Получатель проверяет выбранные байты по своим правилам. Файл больше 20 МиБ может пройти сжатие и получить отказ в замерах или PDF. Назад и Вперёд не повторяют передачу.</dd></div>
+   <div><dt>03 · Один список страниц</dt><dd>Сканер отвечает за кадр, границы листа и скан. «Фото в PDF» отвечает за добавление, порядок, повороты и сборку. При отказе от добавления сохраняются скан и доступ к прежнему PDF.</dd></div>
+  </dl>
+  <p class="refs" style="margin-top:20px">Основания — <code>GLOSSARY.md</code>, <code>docs/SPEC.md</code>, решения по редактору, общему приложению, PDF и сканеру в <code>docs/superpowers/specs/</code>. Сверено с ADR 0001–0003 этапа 17.1. Реализация оболочки — <code>src/app/shell.ts</code>, <code>jobs.ts</code>, <code>session.ts</code> и <code>transfer.ts</code>.</p>
+  <details>
+   <summary>Как сократить повтор в тестах и сохранить независимую проверку</summary>
+   <p>Общими оставить подготовку синтетического файла и чтение скачанной копии из <code>tests/files.ts</code>. В <code>tests/distribution.spec.ts</code> сохранить явные ожидаемые пары «адрес и заголовок» и отдельный запуск для каждого входа. Если брать ожидаемые значения из проверяемого реестра, пропавший инструмент исчезнет и из проверки.</p>
+   <p>Проверять через интерфейс каждого инструмента. У сжатия сравнивать байты и ZIP, у замеров подписи, у изменения размера пиксельные размеры, у скрытия пиксели и блоки PNG, у сканера углы и цвет, у PDF страницы и их порядок. Не вычислять ожидаемый результат тем же модулем, который его создаёт.</p>
+   <p>Отдельно сохранить переходы в <code>tests/compress-measure.spec.ts</code>, <code>measure-compress.spec.ts</code>, <code>compress-pdf.spec.ts</code>, <code>resize.spec.ts</code>, <code>hide.spec.ts</code> и <code>scanner.spec.ts</code>. После каждого выбранного изменения проверить типы, модульные тесты и свежую сборку командами <code>npm run check</code>, <code>npm test</code> и <code>npm run test:e2e</code> из папки Смекио.</p>
+  </details>
+ </section>
+ <section id="first" class="decision" aria-labelledby="decision-title">
+  <div class="label">Первая рекомендация</div>
+  <h2 id="decision-title">Начать с реестра инструментов</h2>
+  <p>Сначала закрепить шесть ожидаемых адресов и заголовков в независимой проверке мастерской. Затем, если владелец выберет предложение, свести перечни к одному. Так можно проверить все входы, сохранив алгоритмы обработки и правила передачи без изменений.</p>
+  <a href="#catalog">Вернуться к предложению 01 ↑</a>
+ </section>
+</main>
+<footer><span>Смекио · 17.1 · Предложения к обсуждению</span><a href="#top">В начало ↑</a></footer>
+</body>
+</html>

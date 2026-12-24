@@ -1,0 +1,38 @@
+name: Smekio checks
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smekio-checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.13.0'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm test
+      - name: Check entry points, privacy, navigation and scanner
+        if: github.event_name == 'pull_request'
+        run: |
+          npx --no-install playwright install --with-deps chromium
+          npm run test:e2e -- tests/distribution.spec.ts tests/navigation.spec.ts tests/scanner.spec.ts tests/scanner-session.spec.ts --project=chromium --workers=2 --reporter=dot
+      - name: Run complete browser suite
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npx --no-install playwright install --with-deps chromium firefox webkit
+          npm run test:e2e -- --workers=2 --reporter=dot
