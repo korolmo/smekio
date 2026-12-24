@@ -181,7 +181,7 @@ export function createResize(): Screen {
         const { canvas } = await render(src.file, () => !signal.aborted, { ...size, color });
         try {
           signal.throwIfAborted();
-          const blob = await encode(canvas, "image/" + type, 0.92);
+          const blob = await encode(canvas, "image/" + type, 0.92, signal);
           signal.throwIfAborted();
           output = blob;
         } finally {

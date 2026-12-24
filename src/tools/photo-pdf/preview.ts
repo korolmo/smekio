@@ -79,7 +79,7 @@ export function installPreview(
               img.src = url;
               await img.decode();
             } else {
-              canvas = (await photo(row.file, row.turns)).canvas;
+              canvas = (await photo(row.file, () => id === request, row.turns)).canvas;
             }
             if (id !== request) return;
             displayed = { row, canvas, img, url };

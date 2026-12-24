@@ -85,6 +85,24 @@ async function sample(page: Page, file: Buffer, points: number[][]) {
   }, { bytes: [...file], points });
 }
 
+test("малый PNG при задержке кодера сохраняет заливку и прозрачность", async ({ page }) => {
+  await page.goto("/#/hide");
+  await page.locator("#file").setInputFiles(await picture(page, 300, 200, "rgba(255,0,0,.5)"));
+  const area = page.getByRole("application");
+  for (const key of ["Home", "Enter", "ArrowRight", "ArrowDown", "Enter"]) await area.press(key);
+  await page.evaluate(() => {
+    // Hold only the asynchronous result. The backup must encode the actual marked canvas.
+    HTMLCanvasElement.prototype.toBlob = () => {};
+  });
+  await page.locator("#apply").press("Enter");
+  const save = page.locator("#save");
+  await expect(save).toBeVisible();
+  const png = await download(page, save);
+  checkPng(png);
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([300, 200]);
+  expect(await sample(page, png, [[0, 0], [1, 0]])).toEqual([[0, 0, 0, 255], [255, 0, 0, 128]]);
+});
+
 test("с клавиатуры — две области, отмена, возврат, удаление и недавние", async ({ page }) => {
   await page.goto("/#/hide");
   await expect(page.locator("h1")).toHaveText("Скрыть данные");

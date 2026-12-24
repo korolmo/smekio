@@ -47,6 +47,19 @@ test("из мастерской — ширина 1200, весь кадр 2400 ×
   ] });
 });
 
+test("малый PNG после уменьшения доступен при задержке кодера", async ({ page }) => {
+  await page.goto("/#/resize");
+  await page.locator("#file").setInputFiles(await picture(page));
+  await page.locator("#width").fill("120");
+  await page.evaluate(() => { HTMLCanvasElement.prototype.toBlob = () => {}; });
+  await page.locator("#apply").press("Enter");
+  const save = page.locator("#save");
+  await expect(save).toBeVisible();
+  const png = await download(page, save);
+  expect(png.readUInt32BE()).toBe(0x89504e47);
+  expect(await pixels(page, png)).toMatchObject({ w: 120, h: 80 });
+});
+
 test("ввод высоты до файла, округление от оригинала и пределы размера", async ({ page }) => {
   await page.goto("/#/resize");
   const width = page.getByLabel("Ширина, px"), height = page.getByLabel("Высота, px");

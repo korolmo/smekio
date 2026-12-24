@@ -3,7 +3,7 @@ import { encode } from "../../media/raster";
 // Only accept a fresh truecolour canvas export. Keep the original IDAT ranges
 // without copying the whole image into JS memory or carrying ancillary chunks.
 export async function exportPng(canvas: HTMLCanvasElement, signal: AbortSignal) {
-  const blob = await encode(canvas, "image/png");
+  const blob = await encode(canvas, "image/png", undefined, signal);
   const invalid = () => Error("Не удалось проверить PNG. Попробуйте сохранить ещё раз.");
   signal.throwIfAborted();
   const header = new DataView(await blob.slice(0, 33).arrayBuffer());

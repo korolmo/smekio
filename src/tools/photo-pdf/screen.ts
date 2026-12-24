@@ -81,10 +81,11 @@ export function createPdf() {
         }
         if (target.width) continue;
         void run(async (signal) => {
-          if (target.width || row.source?.canvas !== target || !inView(row)) return;
-          const { canvas } = await photo(row.file, 0, true);
+          const valid = () => !signal.aborted && row.source?.canvas === target && inView(row);
+          if (target.width || !valid()) return;
+          const { canvas } = await photo(row.file, valid, 0, true);
           try {
-            if (signal.aborted || row.source?.canvas !== target || !inView(row)) return;
+            if (!valid()) return;
             target.width = canvas.width;
             target.height = canvas.height;
             target.getContext("2d")?.drawImage(canvas, 0, 0);
@@ -359,7 +360,7 @@ export function createPdf() {
       row.message = "Проверяем…";
       paint(row, i);
       try {
-        const source = await run(() => photo(row.file, 0, true, inView(row)), life.signal);
+        const source = await run(() => photo(row.file, () => !job.cancelled, 0, true, inView(row)), life.signal);
         if (job.cancelled) {
           release(source.canvas);
           break;
@@ -410,7 +411,7 @@ export function createPdf() {
         statusBox.textContent = "Собираем PDF · " + (pages.length + 1) + " из " + selected.length;
         let canvas, blob;
         try {
-          canvas = (await run(() => photo(row.file, row.turns), life.signal)).canvas;
+          canvas = (await run(() => photo(row.file, () => !job.cancelled, row.turns), life.signal)).canvas;
           if (job.cancelled) return;
           blob = await run(() => encode(canvas!), life.signal);
           if (job.cancelled) return;

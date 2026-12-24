@@ -18,9 +18,11 @@ function hasTransparency(image: ImageBitmap) {
   }
 }
 
-export async function photo(file: File, turns = 0, thumbnail = false, draw = true) {
+export async function photo(file: File, valid: () => boolean, turns = 0, thumbnail = false, draw = true) {
+  if (!valid()) throw Error("Отменено");
   if (file.size > 20 * 1024 * 1024) throw Error("Файл больше 20 МиБ. Выберите уменьшенную копию.");
   const { w, h, kind } = await inspectImage(file);
+  if (!valid()) throw Error("Отменено");
   const scale = Math.min(1, 2560 / Math.max(w, h), Math.sqrt(4e6 / (w * h)));
   const width = Math.max(1, Math.floor(w * scale)),
     height = Math.max(1, Math.floor(h * scale));
@@ -28,6 +30,7 @@ export async function photo(file: File, turns = 0, thumbnail = false, draw = tru
     throw Error("Не удалось открыть фото. Проверьте файл.");
   });
   try {
+    if (!valid()) throw Error("Отменено");
     if (image.width !== w || image.height !== h)
       throw Error("Не удалось проверить ориентацию снимка.");
     const alpha = thumbnail && kind !== "jpeg" && hasTransparency(image);

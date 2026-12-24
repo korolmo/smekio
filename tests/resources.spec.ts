@@ -134,6 +134,51 @@ test("расчёт не возвращается после закрытия, п
   await page.locator("#check-furniture").click();
   await expect(page.locator("#room-1")).toHaveValue("");
 });
+for (const stage of ["чтения заголовка", "декодирования"]) {
+  test("отмена PDF во время " + stage + " не запускает следующий шаг обработки фото", async ({ page }) => {
+    await page.goto("/#/photo-pdf");
+    const file = await picture(page, 710, 480);
+    await page.evaluate((header) => {
+      const pause = () => new Promise<void>(resolve => Reflect.set(window, "resumePhoto", resolve));
+      const read = Blob.prototype.arrayBuffer;
+      const decode = window.createImageBitmap.bind(window);
+      const draw = CanvasRenderingContext2D.prototype.drawImage;
+      const images: ImageBitmap[] = [];
+      let drawn = 0;
+      if (header) Blob.prototype.arrayBuffer = async function () {
+        Blob.prototype.arrayBuffer = read;
+        const data = await read.call(this);
+        await pause();
+        return data;
+      };
+      window.createImageBitmap = (async (...args: Parameters<typeof createImageBitmap>) => {
+        const bitmap = await decode(...args);
+        images.push(bitmap);
+        if (!header && images.length === 1) await pause();
+        return bitmap;
+      }) as typeof createImageBitmap;
+      CanvasRenderingContext2D.prototype.drawImage = new Proxy(draw, {
+        apply(target, ctx, args) {
+          if (args[0] === images[0]) drawn++;
+          return Reflect.apply(target, ctx, args);
+        },
+      });
+      Reflect.set(window, "photoWork", () => ({ widths: images.map(b => b.width), drawn }));
+    }, stage === "чтения заголовка");
+    await page.locator("#file").setInputFiles(file);
+    await page.waitForFunction(() => Reflect.has(window, "resumePhoto"));
+    await page.locator("#cancel").click();
+    await page.evaluate(() => Reflect.get(window, "resumePhoto")());
+    await expect(page.locator("#resume")).toBeVisible();
+    expect(await page.evaluate(() => Reflect.get(window, "photoWork")())).toEqual({
+      widths: stage === "чтения заголовка" ? [] : [0], drawn: 0,
+    });
+    await page.locator("#resume").click();
+    await page.locator("#build").click();
+    expect((await download(page, page.locator("#save"))).toString("latin1")).toContain("/Count 1");
+  });
+}
+
 test("при повторном входе в PDF создаются только видимые миниатюры", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/photo-pdf");

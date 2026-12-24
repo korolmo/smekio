@@ -1,21 +1,12 @@
 import { inspectImage } from "./inspect";
+import { encodeCanvas } from "./encode";
 
-export const encode = (canvas: HTMLCanvasElement, type: string, quality?: number) =>
-  new Promise<Blob>((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(Error("Сохранение заняло слишком много времени. Повторите попытку.")),
-      30000,
-    );
-    canvas.toBlob(
-      (blob) => {
-        clearTimeout(timer);
-        if (blob?.size && blob.type === type) resolve(blob);
-        else reject(Error("Браузер не смог сохранить этот формат. Попробуйте другой."));
-      },
-      type,
-      quality,
-    );
-  });
+export async function encode(canvas: HTMLCanvasElement, type: string, quality?: number, signal?: AbortSignal) {
+  const blob = await encodeCanvas(canvas, type, quality, signal);
+  if (!blob?.size || blob.type !== type)
+    throw Error("Браузер не смог сохранить этот формат. Попробуйте другой.");
+  return blob;
+}
 export async function render(file: File, valid: () => boolean, target?: { w: number; h: number; color?: string }) {
   const { w, h, kind } = await inspectImage(file);
   if (!valid()) throw Error("Отменено");
