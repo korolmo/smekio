@@ -1,0 +1,47 @@
+.resize-tool {
+  padding-bottom: 20px;
+  .fox {
+    background-position: 0 100%;
+  }
+  #drop .desktop {
+    margin: 16px 0 0;
+  }
+  .dimensions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 12px;
+  }
+  .dimensions span {
+    line-height: 48px;
+    color: var(--sub);
+  }
+  .dimensions input {
+    width: 100%;
+    margin-top: 8px;
+    padding: 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 13px;
+    border: 1px solid var(--line);
+    min-height: 48px;
+  }
+  #view {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    margin-bottom: 10px;
+  }
+  #view img {
+    max-width: 100%;
+    max-height: 100%;
+  }
+  #photo .row {
+    flex-wrap: wrap;
+  }
+  #reset {
+    margin-top: 6px;
+  }
+  .rule {
+    margin-top: 4px;
+  }
+}

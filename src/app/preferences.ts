@@ -22,7 +22,7 @@ export function preferences(storage?: Pick<Storage, "getItem" | "setItem">) {
     theme: initial.theme === "dark" || initial.theme === "light" ? initial.theme : "light dark",
     fox: typeof initial.fox === "boolean" ? initial.fox : true,
     favorites: valid(initial.favorites),
-    recent: valid(initial.recent).filter((id) => id !== "resize" && id !== "hide"),
+    recent: valid(initial.recent).filter((id) => id !== "hide"),
   };
   function update(changes: Partial<Settings>) {
     Object.assign(value, changes);

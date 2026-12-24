@@ -488,12 +488,14 @@ export function createCompression() {
     }
   };
 
-  $("#continue").onclick = () => {
-    if (result) {
-      $("#continue").focus();
-      void send({ to: "measure", image: result.ref }, life.signal);
-    }
-  };
+  for (const to of ["measure", "resize"] as const) {
+    const action = $(to === "measure" ? "#continue" : "#resize");
+    action.onclick = () => {
+      if (!result) return;
+      action.focus();
+      void send({ to, image: result.ref }, life.signal);
+    };
+  }
   const rows: Row[] = [];
   const views = new Map<Row, ReturnType<typeof item>>();
   let running = false,
@@ -527,13 +529,17 @@ export function createCompression() {
       remove = button("Удалить", () => removeRow(row));
     for (const b of [save, retry, remove])
       b.setAttribute("aria-label", b.textContent + " " + row.input.name);
-    const measure = button("Нанести размеры", () => {
-      if (!running && row.output) {
-        measure.focus();
-        void send({ to: "measure", image: row.output.ref }, life.signal);
-      }
-    });
-    measure.setAttribute("aria-label", "Нанести размеры " + row.input.name);
+    function transfer(to: "measure" | "resize", title: string) {
+      const action = button(title, () => {
+        if (running || !row.output) return;
+        action.focus();
+        void send({ to, image: row.output.ref }, life.signal);
+      });
+      action.setAttribute("aria-label", title + " " + row.input.name);
+      return action;
+    }
+    const measure = transfer("measure", "Нанести размеры");
+    const resize = transfer("resize", "Изменить размер и формат");
     const selected = document.createElement("input"),
       label = document.createElement("label");
     selected.type = "checkbox";
@@ -543,7 +549,7 @@ export function createCompression() {
       paint();
     };
     label.append(selected, "В PDF");
-    actions.append(label, save, measure, retry, remove);
+    actions.append(label, save, measure, resize, retry, remove);
     li.append(name, detail, details, actions);
     $("#batchList").append(li);
     let url = "",
@@ -573,10 +579,10 @@ export function createCompression() {
       retry.hidden = row.state !== "error" && row.state !== "cancelled";
       retry.disabled = running || !batchSettingsValid();
       remove.disabled = running && row.state === "working";
-      label.hidden = save.hidden = measure.hidden = !output;
+      label.hidden = save.hidden = measure.hidden = resize.hidden = !output;
       selected.checked = row.selected;
       selected.disabled = running;
-      measure.disabled = running;
+      measure.disabled = resize.disabled = running;
       const next = output?.blob ?? (row.matte ? row.input.blob : undefined);
       if (next !== blob) {
         release();

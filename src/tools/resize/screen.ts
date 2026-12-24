@@ -1,0 +1,256 @@
+import { bindInputs } from "../../app/inputs";
+import { run } from "../../app/jobs";
+import { prefs } from "../../app/preferences";
+import type { Screen } from "../../app/registry";
+import { asFile } from "../../app/session";
+import { read, render, encode } from "../../media/raster";
+import template from "./view.html?raw";
+import "../../app/media.css";
+import "./style.css";
+
+type Source = Omit<Awaited<ReturnType<typeof read>>, "canvas"> & { transferId?: string };
+type Size = { w: number; h: number };
+const formatName = (kind: string) => kind === "jpeg" ? "JPG" : kind === "webp" ? "WebP" : "PNG";
+const describe = ({ w, h }: Size, kind: string, blob: Blob) =>
+  w + " × " + h + " px · " + formatName(kind) + " · " + blob.size.toLocaleString("ru-RU") + " Б";
+
+export function createResize(): Screen {
+  const root = document.createElement("div");
+  root.className = "resize-tool";
+  root.innerHTML = '<div class="wrap">' + template + "</div>";
+  const get = <T extends HTMLElement = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+  const file = get<HTMLInputElement>("#file");
+  const width = get<HTMLInputElement>("#width"), height = get<HTMLInputElement>("#height");
+  const format = get<HTMLSelectElement>("#format"), accept = get<HTMLInputElement>("#accept");
+  const apply = get<HTMLButtonElement>("#apply"), save = get<HTMLAnchorElement>("#save");
+  const preview = get<HTMLImageElement>("img");
+  let life = new AbortController(), job: AbortController | undefined;
+  let source: Source | undefined, output: Blob | undefined;
+  let url = "", side = width;
+
+  function release() {
+    preview.removeAttribute("src");
+    save.removeAttribute("href");
+    if (url) URL.revokeObjectURL(url);
+    url = "";
+  }
+
+  function showImage() {
+    release();
+    if (!source || !root.isConnected) return;
+    url = URL.createObjectURL(output ?? source.file);
+    preview.src = url;
+    preview.alt = output ? "Готовая копия" : "Исходное фото";
+    get("#caption").textContent = output ? "Копия" : "Оригинал";
+    if (output) save.href = url;
+  }
+
+  function target() {
+    const w = Number(width.value), h = Number(height.value);
+    if (!/^\d+$/.test(width.value) || !/^\d+$/.test(height.value) ||
+        w < 1 || h < 1 || Math.max(w, h) > 8192 || w * h > 16_000_000) return;
+    return { w, h };
+  }
+
+  function kind() {
+    return format.value === "same" ? source?.kind : format.value;
+  }
+
+  function update() {
+    const size = target(), type = kind();
+    const matte = source?.alpha && type === "jpeg";
+    get("#matte").hidden = !matte;
+    get("#drop").hidden = !!source;
+    get(".fox").hidden = !prefs.value.fox || !!job || !get("#error").hidden;
+    get("#photo").hidden = !source;
+    get<HTMLFieldSetElement>("#options").disabled = !!job;
+    get("#result").hidden = !output || !!job;
+    get("#cancel").hidden = !job;
+    apply.hidden = !!job || !!output;
+    apply.disabled = !source || !size || !!job || (!!matte && !accept.checked);
+    const status = get("#status"), hint = get("#hint");
+    if (job) {
+      status.textContent = "Обрабатываем фото…";
+      hint.textContent = "";
+    } else if (!source) {
+      status.textContent = "Выберите фотографию";
+      hint.textContent = "Размер и формат можно задать заранее.";
+    } else if (!size || !type) {
+      status.textContent = "Проверьте размер";
+      hint.textContent = "Введите целое число от 1 до 8192. В кадре должно быть не больше 16 Мп.";
+    } else if (output) {
+      status.textContent = output === source.file ? "Без изменений" : "Копия готова";
+      hint.textContent = describe(size, type, output);
+    } else {
+      status.textContent = size.w + " × " + size.h + " px · " + formatName(type);
+      hint.textContent = matte && !accept.checked ? "Подтвердите белый фон или выберите PNG." :
+        size.w > source.w || size.h > source.h ? "При увеличении фото может потерять чёткость." :
+        "Оригинал останется без изменений.";
+    }
+  }
+
+  function change() {
+    if (output) {
+      output = undefined;
+      showImage();
+    }
+    get("#error").hidden = true;
+    update();
+  }
+
+  function dimensions(input: HTMLInputElement) {
+    side = input;
+    const other = side === width ? height : width;
+    const value = Number(side.value);
+    other.value = "";
+    if (source && /^\d+$/.test(side.value) && value > 0 && value <= 8192) {
+      const scaled = side === width ? value * source.h / source.w : value * source.w / source.h;
+      other.value = String(Math.max(1, Math.round(scaled)));
+    }
+    change();
+  }
+
+  function reset() {
+    width.value = source ? String(source.w) : "";
+    height.value = source ? String(source.h) : "";
+    format.value = "same";
+    accept.checked = false;
+    change();
+  }
+
+  function stop() {
+    job?.abort();
+    job = undefined;
+    update();
+  }
+
+  function error(message: string) {
+    get("#error").textContent = message;
+    get("#error").hidden = false;
+    update();
+  }
+
+  async function process(work: (signal: AbortSignal) => Promise<void>) {
+    job?.abort();
+    const controller = job = new AbortController();
+    get("#error").hidden = true;
+    update();
+    try {
+      await run(work, controller.signal);
+    } catch (e) {
+      if (!controller.signal.aborted)
+        error(e instanceof Error && !(e instanceof RangeError) ? e.message : "Не удалось открыть фото.");
+    } finally {
+      if (job === controller) stop();
+    }
+  }
+
+  const canReplace = () => !source || confirm("Заменить текущее фото и убрать его копию из инструмента?");
+
+  async function open(input: File, signal: AbortSignal, transferId?: string) {
+    const { canvas, ...next } = await read(input, () => !signal.aborted);
+    canvas.width = canvas.height = 0;
+    signal.throwIfAborted();
+    const replacing = !!source;
+    source = { ...next, transferId };
+    output = undefined;
+    accept.checked = false;
+    get("#error").hidden = true;
+    get("#name").textContent = input.name;
+    get("#source").textContent = describe(next, next.kind, input);
+    if (replacing || !side.value) {
+      width.value = String(next.w);
+      height.value = String(next.h);
+    } else dimensions(side);
+    showImage();
+  }
+
+  function load(files: File[]) {
+    if (files.length !== 1) return error("Выберите одно фото.");
+    if (canReplace()) void process((signal) => open(files[0], signal));
+  }
+
+  apply.onclick = () => {
+    const size = target(), type = kind(), src = source;
+    if (!size || !type || !src || job || apply.disabled) return;
+    void process(async (signal) => {
+      if (size.w === src.w && size.h === src.h && type === src.kind) {
+        output = src.file;
+      } else {
+        const color = type === "jpeg" && src.alpha ? "#fff" : undefined;
+        const { canvas } = await render(src.file, () => !signal.aborted, { ...size, color });
+        try {
+          signal.throwIfAborted();
+          const blob = await encode(canvas, "image/" + type, 0.92);
+          signal.throwIfAborted();
+          output = blob;
+        } finally {
+          canvas.width = canvas.height = 0;
+        }
+      }
+      save.download = src.file.name.replace(/\.[^.]+$/, "") + "-" + size.w + "x" + size.h +
+        "." + (type === "jpeg" ? "jpg" : type);
+      showImage();
+    });
+  };
+
+  get("#choose").onclick = get("#replace").onclick = () => file.click();
+  file.onchange = () => {
+    const files = Array.from(file.files ?? []);
+    file.value = "";
+    if (files.length) load(files);
+  };
+  width.oninput = () => dimensions(width);
+  height.oninput = () => dimensions(height);
+  format.onchange = () => {
+    accept.checked = false;
+    change();
+  };
+  accept.onchange = change;
+  get("#reset").onclick = reset;
+  get("#cancel").onclick = () => {
+    stop();
+    get("#status").textContent = "Обработка отменена";
+    (output ? save : source ? apply : get("#choose")).focus();
+  };
+  get("#remove").onclick = () => {
+    stop();
+    release();
+    source = output = undefined;
+    get("#name").textContent = get("#source").textContent = "";
+    save.removeAttribute("download");
+    reset();
+    get("#choose").focus();
+  };
+
+  function suspend() {
+    life.abort();
+    stop();
+    release();
+    root.remove();
+  }
+  return {
+    async receive(input, signal) {
+      if (input.to !== "resize") return "invalid";
+      if (signal.aborted) return "stale";
+      if (source?.transferId === input.image.id) return "accepted";
+      if (!canReplace()) return "cancelled";
+      const copy = asFile(input.image);
+      const id = input.image.id;
+      await run((s) => open(copy, s, id), signal);
+      return "accepted";
+    },
+    activate(host) {
+      life = new AbortController();
+      host.replaceChildren(root);
+      bindInputs(root, load, life.signal);
+      showImage();
+      update();
+    },
+    suspend,
+    dispose() {
+      suspend();
+      source = output = undefined;
+    },
+  };
+}

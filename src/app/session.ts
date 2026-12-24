@@ -1,4 +1,4 @@
-export type Tool = "measure" | "compress" | "photo-pdf";
+export type Tool = "measure" | "compress" | "photo-pdf" | "resize";
 export type ImageRef = Readonly<{
   id: string;
   original: File;

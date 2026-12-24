@@ -8,12 +8,16 @@ test("поиск разделяет байты и пиксели, примеры
   await expect(page.locator("article:visible")).toContainText("Сжать фото");
   await search.fill("1200 пикселей");
   await expect(page.locator("article:visible")).toHaveCount(1);
-  await expect(page.locator("article:visible")).toContainText("В разработке");
+  await expect(page.locator("article:visible a")).toHaveAttribute("href", "#/resize");
   await page.getByRole("button", { name: "Пример", exact: true }).click();
   await expect(page.locator("#label")).toContainText("пример");
-  await expect(page.locator("article:visible a,input[type=file],#own:visible")).toHaveCount(0);
+  await expect(page.locator("#own")).toHaveAttribute("href", "#/resize");
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
   await page.locator(".action").click();
   await expect(page.locator("h2")).toContainText("1200 × 800");
+  await search.fill("Скрыть");
+  await expect(page.locator("article:visible")).toContainText("В разработке");
+  await expect(page.locator("article:visible a,input[type=file],#own:visible")).toHaveCount(0);
 });
 test("избранное, недавние и отключение лисёнка переживают перезагрузку", async ({ page }) => {
   await page.goto("/#/tools");

@@ -66,7 +66,7 @@ const tasks = [
   {
     id: "resize" as Id,
     name: "Изменить размер и формат",
-    sub: "Пиксели, JPG, PNG",
+    sub: "Пиксели, JPG, PNG, WebP",
     terms: "ширина 1200 px высота пикселей webp изменить размер и формат конвертировать",
     color: "#119b87",
     icon: "M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m5-8h8v8H8Z",

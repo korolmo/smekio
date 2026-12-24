@@ -8,6 +8,7 @@ for (const [id, title] of [
   ["compress", "Сжать фото"],
   ["photo-pdf", "Фото в PDF"],
   ["measure", "Размеры на фото"],
+  ["resize", "Изменить размер и формат"],
 ]) {
   test("статический вход, reload, приватность " + id, async ({ page, context }, info) => {
     test.setTimeout(45000);
@@ -89,7 +90,7 @@ test("состав сборки и граф импортов", async () => {
 
 test("ошибка загрузки инструмента и повтор без потери работы", async ({ page }) => {
   await page.goto("/#/tools");
-  await expect(page.locator("article a")).toHaveCount(3);
+  await expect(page.locator("article a")).toHaveCount(4);
   const modulePath = /\/screen-[\w-]+\.js$/;
   await page.route(modulePath, (r) => r.abort());
   await page.getByRole("link", { name: "Размеры на фото", exact: true }).click();
