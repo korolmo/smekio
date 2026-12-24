@@ -1,0 +1,50 @@
+.hide-tool {
+  padding-bottom: 20px;
+  .fox { background-position: 100% 100%; }
+  #drop .desktop { margin: 16px 0 0; }
+  .settings > p { margin-top: 12px; }
+  #photo .row { flex-wrap: wrap; }
+  #view {
+    container-type: size;
+    margin: 14px 0;
+    height: clamp(240px, 52svh, 560px);
+    padding: 6px;
+  }
+  #surface {
+    position: relative;
+    width: min(100cqw, 100cqh * var(--ratio));
+    aspect-ratio: var(--ratio);
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  canvas { display: block; width: 100%; height: 100%; }
+  #draft, #cursor {
+    position: absolute;
+    pointer-events: none;
+    outline: 2px solid white;
+    box-shadow: 0 0 0 4px #382379;
+  }
+  #draft { background: #000a; }
+  #cursor {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: #884ce1;
+  }
+  #keys, #retry, .mobile { margin-top: 10px; }
+  @media (max-width: 800px) {
+    #view { height: min(40svh, 70vw); }
+    #photo .row { gap: 6px; }
+    #undo { padding-inline: 8px; }
+    #photo .mobile { display: block; }
+    .layout:has(#photo:not([hidden])) .settings > :is(h2, #instructions, #instructions + p, .rule) {
+      display: none;
+    }
+  }
+  @media (pointer: coarse) {
+    #keys { display: none; }
+  }
+}

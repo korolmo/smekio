@@ -36,10 +36,12 @@ test("10 кругов, одна вставка и освобождение ре�
   await page.locator("#continue").click();
   await expect(page.locator("#resolution")).toHaveText("300 × 200 px");
   for (let i = 0; i < 10; i++) {
-    for (const id of ["photo-pdf", "measure", "resize", "compress"]) {
-      await page.locator('header a[href="#/tools"]').click();
+    // Mix browser Back with catalog links to stay below WebKit's 100 pushState calls in 10 s.
+    await page.locator('header a[href="#/tools"]').click();
+    for (const id of ["photo-pdf", "measure", "resize", "hide", "compress"]) {
       await page.locator('article a[href="#/' + id + '"]').click();
       await expect(page.locator("#file")).toBeAttached();
+      if (id !== "compress") await page.goBack();
     }
   }
   await page.locator('header a[href="#/tools"]').click();
@@ -96,7 +98,7 @@ for (const [width, height] of [
       expect(layout).toEqual({ bad: [], overflow: false });
     }
     await check();
-    for (const id of ["compress", "photo-pdf", "measure", "resize"]) {
+    for (const id of ["compress", "photo-pdf", "measure", "resize", "hide"]) {
       await page.locator('article a[href="#/' + id + '"]').press("Enter");
       await expect(page.locator("h1:visible")).toBeFocused();
       await check();
@@ -110,6 +112,12 @@ for (const [width, height] of [
         await expect(page.locator("#save")).toBeVisible();
       }
       if (id === "measure") await expect(page.locator("#photo")).toBeVisible();
+      if (id === "hide") {
+        const area = page.getByRole("application");
+        for (const key of ["Home", "Enter", "End", "Enter"]) await area.press(key);
+        await page.locator("#apply").press("Enter");
+        await expect(page.locator("#save")).toBeVisible();
+      }
       if (id === "resize") {
         await page.locator("#width").fill("120");
         await page.locator("#apply").press("Enter");

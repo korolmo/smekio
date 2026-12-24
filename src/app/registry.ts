@@ -7,6 +7,7 @@ export interface Screen {
   legacyOpen?(blob: Blob, name: string, signal: AbortSignal): Promise<void>;
 }
 export const registry = {
+  hide: async () => (await import("../tools/hide/screen")).createHide(),
   resize: async () => (await import("../tools/resize/screen")).createResize(),
   "photo-pdf": async () => (await import("../tools/photo-pdf/screen")).createPdf(),
   compress: async () => (await import("../tools/compress/screen")).createCompression(),

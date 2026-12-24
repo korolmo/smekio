@@ -51,9 +51,9 @@ test("возврат сохраняет подпись и ввод, Escape в к
   await expect(page.getByRole("button", { name: "94 см" })).toBeVisible();
 });
 
-test("главная открывает мастерскую и четыре рабочих ссылки", async ({ page }) => {
+test("главная открывает мастерскую и пять рабочих ссылки", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
-  await expect(page.locator("article a")).toHaveCount(4);
-  await expect(page.getByText("В разработке")).toHaveCount(1);
+  await expect(page.locator("article a")).toHaveCount(5);
+  await expect(page.getByText("В разработке")).toHaveCount(0);
 });

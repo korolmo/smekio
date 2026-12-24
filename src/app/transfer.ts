@@ -1,6 +1,6 @@
 import type { ImageRef } from "./session";
 export type Handoff =
-  | { to: "resize"; image: ImageRef }
+  | { to: "resize" | "hide"; image: ImageRef }
   | { to: "measure"; image: ImageRef }
   | { to: "compress"; image: ImageRef }
   | { to: "photo-pdf"; images: readonly [ImageRef, ...ImageRef[]] };

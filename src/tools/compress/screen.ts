@@ -488,8 +488,8 @@ export function createCompression() {
     }
   };
 
-  for (const to of ["measure", "resize"] as const) {
-    const action = $(to === "measure" ? "#continue" : "#resize");
+  for (const to of ["measure", "resize", "hide"] as const) {
+    const action = $(to === "measure" ? "#continue" : "#" + to);
     action.onclick = () => {
       if (!result) return;
       action.focus();
@@ -529,7 +529,7 @@ export function createCompression() {
       remove = button("Удалить", () => removeRow(row));
     for (const b of [save, retry, remove])
       b.setAttribute("aria-label", b.textContent + " " + row.input.name);
-    function transfer(to: "measure" | "resize", title: string) {
+    function transfer(to: "measure" | "resize" | "hide", title: string) {
       const action = button(title, () => {
         if (running || !row.output) return;
         action.focus();
@@ -540,6 +540,7 @@ export function createCompression() {
     }
     const measure = transfer("measure", "Нанести размеры");
     const resize = transfer("resize", "Изменить размер и формат");
+    const hide = transfer("hide", "Скрыть данные");
     const selected = document.createElement("input"),
       label = document.createElement("label");
     selected.type = "checkbox";
@@ -549,7 +550,7 @@ export function createCompression() {
       paint();
     };
     label.append(selected, "В PDF");
-    actions.append(label, save, measure, resize, retry, remove);
+    actions.append(label, save, measure, resize, hide, retry, remove);
     li.append(name, detail, details, actions);
     $("#batchList").append(li);
     let url = "",
@@ -579,10 +580,10 @@ export function createCompression() {
       retry.hidden = row.state !== "error" && row.state !== "cancelled";
       retry.disabled = running || !batchSettingsValid();
       remove.disabled = running && row.state === "working";
-      label.hidden = save.hidden = measure.hidden = resize.hidden = !output;
+      label.hidden = save.hidden = measure.hidden = resize.hidden = hide.hidden = !output;
       selected.checked = row.selected;
       selected.disabled = running;
-      measure.disabled = resize.disabled = running;
+      measure.disabled = resize.disabled = hide.disabled = running;
       const next = output?.blob ?? (row.matte ? row.input.blob : undefined);
       if (next !== blob) {
         release();

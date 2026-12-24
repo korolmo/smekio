@@ -1,0 +1,48 @@
+<div class="intro">
+  <h1>Скрыть данные</h1>
+  <span class="secure">Обработка на устройстве</span>
+</div>
+<div class="layout">
+  <section class="panel stage" aria-label="Фотография">
+    <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+    <div id="drop">
+      <div class="fox" aria-hidden="true"></div>
+      <h2>Выберите одно фото</h2>
+      <p>JPG, PNG или WebP · до 16 Мп и 8192 px по стороне</p>
+      <button id="choose" class="main">Выбрать фото</button>
+      <p class="desktop">Или перетащите файл сюда либо вставьте из буфера</p>
+    </div>
+    <div id="photo" hidden>
+      <div class="row">
+        <div class="name"><b id="name"></b><small id="source"></small></div>
+        <button id="replace" class="soft">Заменить</button>
+      </div>
+      <button id="retry" class="soft" hidden>Показать фото</button>
+      <p class="mobile">Отметьте два угла или обведите фрагмент с запасом.</p>
+      <div id="view">
+        <div id="surface" class="checker" tabindex="0" role="application"
+             aria-label="Области на фото" aria-describedby="instructions keys">
+          <div id="draft" hidden></div>
+          <div id="cursor" hidden></div>
+        </div>
+      </div>
+      <div class="row">
+        <button id="undo" class="soft">Отменить последнее</button>
+        <button id="remove" class="link">Убрать фото</button>
+      </div>
+      <p id="keys">Стрелки двигают указатель, Shift ускоряет. Enter отмечает угол, Esc отменяет выбор.</p>
+    </div>
+    <p id="error" role="alert" hidden></p>
+  </section>
+  <section class="panel settings" aria-label="Скрытие данных">
+    <h2>Закройте нужные места</h2>
+    <p id="instructions">Обведите лицо, номер или текст прямоугольником. Можно просто нажать на два противоположных угла.</p>
+    <p>Оставьте запас по краям. Повторите для каждого фрагмента.</p>
+    <div class="rule"></div>
+    <div class="feedback" role="status"><div><b id="status"></b><p id="hint"></p></div></div>
+    <button id="apply" class="main" disabled>Создать копию</button>
+    <button id="cancel" class="soft" hidden>Отменить обработку</button>
+    <a id="save" class="main" download="smekio.png" hidden>Скачать копию</a>
+    <p>В копии PNG чёрные полосы станут частью снимка. Оригинал останется без изменений.</p>
+  </section>
+</div>
