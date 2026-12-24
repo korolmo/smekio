@@ -1,0 +1,66 @@
+<div class="intro">
+  <h1>Сканер</h1>
+  <span class="secure">Обработка на устройстве</span>
+</div>
+<div class="layout">
+  <section class="panel stage" aria-label="Снимок документа">
+    <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+    <div id="drop">
+      <div class="fox" aria-hidden="true"></div>
+      <h2>Снимите один лист</h2>
+      <p>Положите его на тёмный фон. Оставьте место вокруг всех четырёх углов.</p>
+    </div>
+    <div id="bounds" hidden>
+      <div id="surface">
+        <canvas aria-label="Исходный снимок"></canvas>
+        <svg aria-hidden="true" preserveAspectRatio="none"><path fill-rule="evenodd"/></svg>
+        <button class="corner" aria-describedby="help"></button>
+        <button class="corner" aria-describedby="help"></button>
+        <button class="corner" aria-describedby="help"></button>
+        <button class="corner" aria-describedby="help"></button>
+      </div>
+    </div>
+    <canvas id="result" aria-label="Выровненный лист" hidden></canvas>
+    <div class="actions">
+      <button id="camera" class="main">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>
+        Камера
+      </button>
+      <button class="soft" id="choose">Выбрать фото</button>
+    </div>
+    <p id="formats">JPG, PNG или WebP · до 20 МиБ, 16 Мп и 8192 px по стороне</p>
+    <p id="busy" role="status" hidden></p>
+    <button class="soft" id="stop" hidden>Отменить</button>
+    <p id="error" role="alert" hidden></p>
+  </section>
+  <section class="panel settings" aria-label="Подготовка скана">
+    <button id="restore" class="soft" hidden>Восстановить снимок</button>
+    <div id="guide">
+      <h2>Как получить PDF</h2>
+      <ol>
+        <li>Сделайте снимок или выберите фото.</li>
+        <li>Проверьте углы листа и выровняйте его.</li>
+        <li>Выберите цвет и добавьте скан в «Фото в PDF». Там можно собрать несколько страниц и скачать документ.</li>
+      </ol>
+    </div>
+    <div id="adjust" hidden>
+      <h2>Проверьте границы</h2>
+      <p id="hint" role="status"></p>
+      <p id="help">Перетащите углы к краям листа или выберите угол клавишей Tab и двигайте стрелками. С Shift шаг больше.</p>
+      <button id="full" class="soft">Весь кадр</button>
+      <button id="rectify" class="main">Выровнять</button>
+    </div>
+    <div id="compare" hidden>
+      <h2>Сравните варианты</h2>
+      <div class="group" role="group" aria-label="Обработка">
+        <button id="color" aria-pressed="true">Исходный цвет</button>
+        <button id="enhance" aria-pressed="false">Улучшить</button>
+      </div>
+      <p>Проверьте мелкий текст, подписи и печати. В PDF попадёт выбранный вариант.</p>
+      <button class="soft" id="edit">К границам</button>
+      <button class="main" id="send-pdf">Добавить в PDF</button>
+    </div>
+    <p id="alpha" hidden>Прозрачные участки на скане станут белыми.</p>
+    <button id="remove" class="link" hidden>Убрать снимок</button>
+  </section>
+</div>

@@ -1,4 +1,4 @@
-export const ids = ["measure", "compress", "photo-pdf", "resize", "hide"] as const;
+export const ids = ["measure", "compress", "photo-pdf", "resize", "hide", "scanner"] as const;
 export type Id = (typeof ids)[number];
 type Settings = {
   theme: "light dark" | "light" | "dark";

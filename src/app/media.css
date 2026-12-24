@@ -1,4 +1,4 @@
-:is(.compression, .pdf-tool, .resize-tool, .hide-tool) {
+:is(.compression, .pdf-tool, .resize-tool, .hide-tool, .scanner-tool) {
   button,
   input,
   select,

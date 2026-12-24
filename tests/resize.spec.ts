@@ -210,7 +210,7 @@ test("ошибка замены и возврат сохраняют копию,
   await expect(page.locator("#error")).toBeVisible();
   const url = await page.locator("#save").getAttribute("href");
   await page.locator("header a").first().click();
-  await expect(page.locator("article a")).toHaveCount(5);
+  await expect(page.locator("article a")).toHaveCount(6);
   const released = (u: string) => page.evaluate(src => fetch(src).then(() => false, () => true), u);
   expect(await released(url!)).toBe(true);
   await page.goBack();

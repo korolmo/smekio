@@ -127,7 +127,7 @@ test("расчёт не возвращается после закрытия, п
   await page.locator("#check-furniture").click();
   await page.locator("#room-1").fill("99");
   await page.evaluate(() => (location.hash = "/tools"));
-  await expect(page.locator("article a")).toHaveCount(5);
+  await expect(page.locator("article a")).toHaveCount(6);
   await page.goBack();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await page.locator("#save").click();

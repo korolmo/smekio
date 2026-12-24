@@ -1,10 +1,17 @@
 import { checkSize, targetSize } from "./photo";
-export async function capture(signal: AbortSignal, root: HTMLElement): Promise<ImageBitmap> {
+export async function capture(
+  signal: AbortSignal,
+  root: HTMLElement,
+  preferred?: { width: number; height: number },
+): Promise<ImageBitmap> {
   if (signal.aborted) throw new DOMException("Отмена", "AbortError");
   if (!navigator.mediaDevices?.getUserMedia) throw new Error("Камера недоступна. Выберите файл");
   const pending = navigator.mediaDevices
     .getUserMedia({
-      video: { facingMode: { ideal: "environment" } },
+      video: {
+        facingMode: { ideal: "environment" },
+        ...(preferred && { width: { ideal: preferred.width }, height: { ideal: preferred.height } }),
+      },
       audio: false,
     })
     .catch((error) => {

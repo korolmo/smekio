@@ -10,6 +10,7 @@ for (const [id, title] of [
   ["measure", "Размеры на фото"],
   ["resize", "Изменить размер и формат"],
   ["hide", "Скрыть данные"],
+  ["scanner", "Сканер"],
 ]) {
   test("статический вход, reload, приватность " + id, async ({ page, context }, info) => {
     test.setTimeout(45000);
@@ -52,6 +53,9 @@ for (const [id, title] of [
     if (id === "measure") {
       await page.locator("#save").click();
       expect((await download(page, page.locator("#download"))).readUInt16BE()).toBe(0xffd8);
+    } else if (id === "scanner") {
+      await page.locator("#rectify").click();
+      await expect(page.locator("#send-pdf")).toBeVisible();
     } else if (id === "hide") {
       const area = page.getByRole("application");
       for (const key of ["Home", "Enter", "End", "Enter"]) await area.press(key);
@@ -97,7 +101,7 @@ test("состав сборки и граф импортов", async () => {
 
 test("ошибка загрузки инструмента и повтор без потери работы", async ({ page }) => {
   await page.goto("/#/tools");
-  await expect(page.locator("article a")).toHaveCount(5);
+  await expect(page.locator("article a")).toHaveCount(6);
   const modulePath = /\/screen-[\w-]+\.js$/;
   await page.route(modulePath, (r) => r.abort());
   await page.getByRole("link", { name: "Размеры на фото", exact: true }).click();

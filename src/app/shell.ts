@@ -80,7 +80,8 @@ export async function show(): Promise<Screen | undefined> {
   back.hidden = !origin;
   if (origin) {
     back.href = "#/" + origin.id;
-    back.textContent = origin.id === "compress" ? "Вернуться к сжатию" : "Вернуться к замерам";
+    back.textContent = origin.id === "scanner" ? "Вернуться к сканеру"
+      : origin.id === "compress" ? "Вернуться к сжатию" : "Вернуться к замерам";
   }
   notice.hidden = true;
   const id = route();

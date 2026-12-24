@@ -103,6 +103,25 @@ const tasks = [
     pose: "держит щит с замком",
     pos: "100% 100%",
   },
+  {
+    id: "scanner" as Id,
+    name: "Сканер",
+    sub: "Снять и выровнять лист",
+    terms: "камера сканировать документ скан пдф pdf перспектива границы",
+    color: "#147a9e",
+    icon: "M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 7h10v10H7ZM2 12h20",
+    head: "Выровнять ",
+    key: "документ",
+    about: "Лист снят под углом. Проверим границы и сделаем текст контрастнее, сохранив цвет печати.",
+    start: "Выровнять на примере",
+    end: "Лист готов ",
+    value: "для PDF",
+    info: "Края выровнены. Теперь копию можно добавить в «Фото в PDF» и снять следующую страницу.",
+    from: "Снимок",
+    to: "Скан",
+    pose: "показывает снимки",
+    pos: "100% 0",
+  },
 ];
 
 const names = tasks.map((task) => task.id);
@@ -220,7 +239,8 @@ export function createWorkshop() {
     const show: number[] = [];
     cards.forEach((card, i) => {
       const t = tasks[i];
-      const matches = [true, i !== 2, i === 2, recent.includes(i), fav.includes(i)][mode];
+      const documentTool = t.id === "photo-pdf" || t.id === "scanner";
+      const matches = [true, !documentTool, documentTool, recent.includes(i), fav.includes(i)][mode];
       const hay = [t.name, t.sub, t.terms, t.key].join(" ").toLowerCase();
       card.hidden = !matches || !words.every((w) => hay.includes(w));
       card.style.order = String(mode === 3 ? recent.indexOf(i) : 0);
