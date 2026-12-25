@@ -1,12 +1,50 @@
 import { test, expect } from "./browser";
 import { documentFile, download } from "./files";
 import { PDFDocument } from "pdf-lib";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 async function geometry(bytes: Buffer) {
   const doc = await PDFDocument.load(bytes);
   return doc.getPages().map(p => [p.getWidth(), p.getHeight(), p.getRotation().angle]);
 }
+
+test("оба инструмента принимают PDF до 32 МиБ включительно и сохраняют работу при отказе", async ({ page }, info) => {
+  test.setTimeout(90000);
+  const boundary = 32 * 1024 * 1024;
+  mkdirSync(info.outputDir, { recursive: true });
+  async function paddedPdf(size: number) {
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 300]);
+    doc.context.register(doc.context.stream(new Uint8Array(size)));
+    return doc.save({ useObjectStreams: false });
+  }
+  const probeSize = boundary - 4096;
+  const overhead = (await paddedPdf(probeSize)).length - probeSize;
+  const paths: string[] = [];
+  for (const delta of [-1, 0, 1]) {
+    const path = info.outputPath(`boundary-${delta}.pdf`);
+    const bytes = await paddedPdf(boundary + delta - overhead);
+    expect(bytes.length).toBe(boundary + delta);
+    writeFileSync(path, bytes);
+    paths.push(path);
+  }
+  for (const route of ["pdf-merge", "pdf-split"]) {
+    await page.goto("/#/" + route);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(route === "pdf-merge" ? "Объединить PDF" : "Разделить PDF");
+    const file = page.locator("#file");
+    for (const path of paths.slice(0, 2)) {
+      await file.setInputFiles(path);
+      await expect(page.locator("#documents li").last()).toContainText(path.split(/[\\/]/).at(-1)!);
+      await expect(page.locator("#documents li").last()).toContainText("1 стр.", { timeout: 30000 });
+      await expect(page.locator("#cancel")).toBeHidden();
+      if (route === "pdf-merge") await page.locator("#clear").click();
+    }
+    await file.setInputFiles(paths[2]);
+    await expect(page.locator("#error")).toContainText("32 МиБ");
+    if (route === "pdf-split") await expect(page.locator("#documents li")).toContainText("boundary-0.pdf");
+    else await expect(page.locator("#documents li")).toHaveCount(0);
+  }
+});
 function zipFiles(bytes: Buffer) {
   const files: { name: string; bytes: Buffer }[] = [];
   for (let offset = 0; bytes.readUInt32LE(offset) === 0x04034b50;) {
@@ -30,6 +68,7 @@ test("merge changes document order, retains an invalid row and resumes from work
   await page.locator("#documents li").last().getByRole("button", { name: /Удалить/ }).click();
   await page.locator("#documents li").nth(1).getByRole("button", { name: /Выше/ }).click();
   await page.getByRole("link", { name: "Все инструменты" }).click();
+  await page.getByRole("region", { name: "Документы", exact: true }).getByRole("button", { name: "Ещё действия · 4" }).click();
   await page.getByRole("link", { name: "Объединить PDF", exact: true }).click();
   await expect(page.locator("#documents li").first()).toContainText("two.pdf");
   await page.locator("#build").click();
@@ -86,6 +125,7 @@ test("cancelled verification keeps input and can resume; reload clears local fil
   await page.locator("#build").click();
   await expect(page.locator("#save")).toBeVisible();
   await page.getByRole("link", { name: "Все инструменты" }).click();
+  await page.getByRole("region", { name: "Документы", exact: true }).getByRole("button", { name: "Ещё действия · 4" }).click();
   await page.getByRole("link", { name: "Разделить PDF", exact: true }).click();
   await expect(page.locator("#ranges")).toHaveValue("1-2");
   await expect(page.locator("#save")).toBeVisible();

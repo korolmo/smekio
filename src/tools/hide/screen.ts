@@ -2,7 +2,9 @@ import { bindInputs } from "../../app/inputs";
 import { run } from "../../app/jobs";
 import { prefs } from "../../app/preferences";
 import type { Screen } from "../../app/registry";
-import { asFile } from "../../app/session";
+import { asFile, original } from "../../app/session";
+import { send } from "../../app/shell";
+import { bindResultShare } from "../../share";
 import { exportPng } from "./png";
 import { render } from "../../media/raster";
 import { selection, type Area } from "./selection";
@@ -31,6 +33,9 @@ export function createHide(): Screen {
   let source: Source | undefined, canvas: HTMLCanvasElement | undefined;
   let areas: Area[] = [], output: Blob | undefined, url = "";
 
+  const refreshShare = bindResultShare(get("#share"), get("#share-status"), save.download, () => isReady() ? output : undefined);
+  let transfer: AbortController | undefined;
+
   function releaseLink() {
     save.removeAttribute("href");
     if (url) URL.revokeObjectURL(url);
@@ -50,8 +55,13 @@ export function createHide(): Screen {
     error.hidden = true;
   }, update);
 
+  function isReady() {
+    return !!output && !!canvas && !job && !tool.pending && root.isConnected;
+  }
   function update() {
-    const ready = !!output && !!canvas && !job && !tool.pending && root.isConnected;
+    const ready = isReady();
+    if (!ready) transfer?.abort();
+    refreshShare();
     if (!ready && url) releaseLink();
     if (ready && !url) save.href = url = URL.createObjectURL(output!);
     get("#result").hidden = !ready;
@@ -180,6 +190,17 @@ export function createHide(): Screen {
   get("#remove").onclick = () => {
     clear();
     get("#choose").focus();
+  };
+
+  get("#send-pdf").onclick = async () => {
+    if (!isReady() || transfer) return;
+    const copy = original(new File([output!], save.download, { type: "image/png" }));
+    const controller = transfer = new AbortController();
+    try {
+      await send({ to: "photo-pdf", images: [copy] }, controller.signal);
+    } finally {
+      if (transfer === controller) transfer = undefined;
+    }
   };
 
   function suspend() {

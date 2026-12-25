@@ -18,6 +18,32 @@
   #status, #error { min-width: 0; overflow-wrap: anywhere; }
   #documents li, .file-actions { min-width: 0; }
   #split-options { display: grid; gap: 8px; }
+  #split-method { display: grid; gap: 6px; }
+  #split-method button[aria-pressed="true"] { background: var(--tint); color: var(--blue); border: 2px solid currentColor; }
+  #number-options { display: grid; gap: 8px; }
+  #visual-panel { margin-top: 20px; min-width: 0; }
+  #visual-title { scroll-margin-top: 12px; }
+  #visual-panel p { margin: 8px 0; }
+  .visual-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .visual-actions button { min-width: 0; padding: 8px 12px; }
+  #visual-pages {
+    list-style: none; margin: 8px 0; padding: 5px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 174px), 1fr)); gap: 10px;
+    max-height: min(66vh, 550px); overflow: auto; overscroll-behavior: contain;
+  }
+  #visual-pages li { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 12px; }
+  #visual-pages li.selected { border-color: var(--blue); }
+  #visual-pages li.dragging { opacity: .6; }
+  #visual-pages li.drag-target { outline: 3px solid var(--blue); }
+  #visual-pages label { display: flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; }
+  #visual-pages input { width: 22px; height: 22px; min-height: 22px; accent-color: var(--blue); }
+  .pdf-thumbnail { display: grid; place-items: center; min-height: 156px; background: var(--tint); border-radius: 8px; overflow: hidden; }
+  .pdf-thumbnail canvas { display: block; max-width: 100%; max-height: 150px; height: auto; }
+  .thumbnail-note { font-size: 13px; padding: 4px; text-align: center; }
+  .thumbnail-note:empty { display: none; }
+  .visual-page-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 6px; }
+  .visual-page-actions button { min-width: 44px; padding: 0 6px; }
+  #visual-error { color: light-dark(#a02519,#ffb1ad); }
   #ranges { border: 1px solid var(--line); border-radius: 13px; padding: 8px 12px; background: var(--card); width: 100%; font-size: 16px; }
   #selection { font-weight: 750; color: var(--ink); }
   #ranges[aria-invalid="true"], #error, .file-error { color: light-dark(#a02519,#ffb1ad); }

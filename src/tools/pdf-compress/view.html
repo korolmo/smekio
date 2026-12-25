@@ -1,0 +1,69 @@
+<div class="intro">
+  <div class="photo-heading">
+    <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6Zm8 0v6h5M9 10l3 3m-3 0h3v-3m4 8-3-3m3 0h-3v3" /></svg></span>
+    <h1>Сжать PDF</h1>
+  </div>
+  <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg>PDF обрабатываются на устройстве</p>
+</div>
+<div class="layout">
+  <section class="panel stage" aria-label="Исходный PDF">
+    <input id="file" type="file" accept="application/pdf,.pdf" hidden />
+    <div id="drop">
+      <div class="fox" aria-hidden="true"></div>
+      <h2>Выберите готовый PDF</h2>
+      <p class="desktop">Перетащите файл или вставьте из буфера</p>
+      <p class="input-limits">Один PDF до 32 МиБ и 500 страниц.</p>
+      <button class="main" id="choose">Выбрать PDF</button>
+    </div>
+    <div id="source" hidden>
+      <h2 id="filename"></h2>
+      <p id="source-size"></p>
+      <p id="source-info"></p>
+      <div class="source-actions">
+        <button class="soft" id="replace">Заменить PDF</button>
+        <button class="soft" id="clear">Очистить</button>
+        <a class="soft" id="original" download>Скачать исходный PDF</a>
+      </div>
+    </div>
+  </section>
+  <section class="panel settings" aria-label="Сжатие PDF">
+    <h2>Размер документа</h2>
+    <label for="pdf-limit">Максимальный размер PDF (необязательно)</label>
+    <div class="limit-fields">
+      <input id="pdf-limit" type="text" inputmode="decimal" placeholder="Без ограничения" aria-describedby="limit-help limit-error" />
+      <select id="pdf-unit" aria-label="Единица размера PDF"><option value="1000">КБ</option><option value="1000000">МБ</option></select>
+    </div>
+    <p id="limit-help">Пустое поле — уменьшить вес с обычным качеством. 1 КБ = 1000 байт, 1 МБ = 1000 КБ.</p>
+    <p id="limit-error" role="alert" hidden></p>
+    <p class="limits">Уменьшаем подходящие JPEG-фотографии внутри документа. Текст, векторы и размеры страниц сохраняются. Защищённые и подписанные PDF не поддерживаются.</p>
+    <p id="status" role="status" aria-atomic="true" tabindex="-1"></p>
+    <p id="error" role="alert" hidden></p>
+    <progress id="progress" aria-label="Сжатие PDF" hidden></progress>
+    <button id="resume" class="soft" hidden>Повторить проверку</button>
+    <button id="build" class="main" disabled>Сжать PDF</button>
+    <button id="cancel" class="soft" hidden>Отменить</button>
+    <div id="result" class="document-result" hidden>
+      <h2 id="result-title"></h2>
+      <p id="size"></p>
+      <p id="difference"></p>
+      <p id="limit-result" role="status"></p>
+      <p id="quality-note" hidden>Проверьте качество мелкого текста и фотографий перед скачиванием.</p>
+      <button class="soft" id="compare" hidden>Сравнить до и после</button>
+      <a class="main" id="save" download>Скачать PDF ↓</a>
+    </div>
+  </section>
+</div>
+<dialog id="comparison" aria-labelledby="compare-title">
+  <div class="compare-header"><h2 id="compare-title">Сравнение страниц</h2><button class="soft" id="compare-close" autofocus>Закрыть</button></div>
+  <div class="compare-controls">
+    <button class="soft" id="prev" aria-label="Предыдущая страница">← <span class="nav-text">Назад</span></button>
+    <label class="page-control" for="page-number"><span class="nav-text">Страница</span><span class="nav-short" aria-hidden="true">Стр.</span> <input type="number" id="page-number" aria-label="Номер страницы" min="1" step="1" /></label>
+    <button class="soft" id="next" aria-label="Следующая страница"><span class="nav-text">Далее</span> →</button>
+    <button class="soft" id="detail" aria-pressed="false" aria-label="Увеличить детали"><span id="detail-label" class="nav-text">Увеличить детали</span><span id="detail-short" class="nav-short" aria-hidden="true">Детали</span></button>
+  </div>
+  <p id="compare-status" role="status" aria-atomic="true"></p>
+  <div class="compare-grid">
+    <section><h3>До</h3><div id="before" class="compare-pane" tabindex="0" aria-label="Исходная страница"></div></section>
+    <section><h3>После</h3><div id="after" class="compare-pane" tabindex="0" aria-label="Сжатая страница"></div></section>
+  </div>
+</dialog>

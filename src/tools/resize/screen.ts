@@ -1,9 +1,13 @@
 import { bindInputs } from "../../app/inputs";
 import { run } from "../../app/jobs";
 import { prefs } from "../../app/preferences";
+import { forgetPhoto } from "../../app/shell";
 import type { Screen } from "../../app/registry";
 import { asFile } from "../../app/session";
 import { read, render, encode } from "../../media/raster";
+import { Codec } from "../compress/codec";
+import { matchingPreview } from "../../app/photo-task";
+import type { Frame } from "../requirements/frame";
 import template from "./view.html?raw";
 import "../../app/media.css";
 import "../../app/photo-workflow.css";
@@ -27,6 +31,7 @@ export function createResize(): Screen {
   const preview = get<HTMLImageElement>("img");
   let life = new AbortController(), job: AbortController | undefined;
   let source: Source | undefined, output: Blob | undefined;
+  let linkedLimit: number | undefined, linkedFrame: Frame | undefined;
   let url = "", side = width;
 
   function release() {
@@ -61,6 +66,10 @@ export function createResize(): Screen {
     const size = target(), type = kind();
     const matte = source?.alpha && type === "jpeg";
     get("#matte").hidden = !matte;
+    const shared = get("#shared-conditions");
+    shared.hidden = linkedLimit === undefined && !linkedFrame;
+    shared.textContent = [linkedLimit === undefined ? "" : `Лимит: до ${linkedLimit} КБ.`,
+      linkedFrame ? "Сохранён способ кадрирования из требований." : ""].filter(Boolean).join(" ");
     get("#drop").hidden = !!source;
     get(".fox").hidden = !prefs.value.fox || !!job || !get("#error").hidden;
     get("#photo").hidden = !source;
@@ -100,6 +109,7 @@ export function createResize(): Screen {
   }
 
   function dimensions(input: HTMLInputElement) {
+    linkedFrame = undefined;
     side = input;
     const other = side === width ? height : width;
     const value = Number(side.value);
@@ -112,6 +122,7 @@ export function createResize(): Screen {
   }
 
   function reset() {
+    linkedLimit = linkedFrame = undefined;
     width.value = source ? String(source.w) : "";
     height.value = source ? String(source.h) : "";
     format.value = "same";
@@ -158,6 +169,7 @@ export function createResize(): Screen {
     const replacing = !!source;
     source = { ...next, transferId };
     output = undefined;
+    linkedLimit = linkedFrame = undefined;
     accept.checked = false;
     get("#error").hidden = true;
     get("#name").textContent = input.name;
@@ -171,15 +183,31 @@ export function createResize(): Screen {
 
   function load(files: File[]) {
     if (files.length !== 1) return error("Выберите одно фото.");
-    if (canReplace()) void process((signal) => open(files[0], signal));
+    if (canReplace()) void process(async signal => {
+      const previous = source?.file;
+      await open(files[0], signal);
+      if (previous && previous !== files[0]) forgetPhoto(previous);
+    });
   }
 
   apply.onclick = () => {
     const size = target(), type = kind(), src = source;
     if (!size || !type || !src || job || apply.disabled) return;
     void process(async (signal) => {
-      if (size.w === src.w && size.h === src.h && type === src.kind) {
+      if (size.w === src.w && size.h === src.h && type === src.kind && (!linkedFrame || linkedFrame.mode === "crop") &&
+        (linkedLimit === undefined || src.file.size <= linkedLimit * 1000)) {
         output = src.file;
+      } else if (linkedLimit !== undefined || linkedFrame) {
+        const decoded = await Codec.read(src.file, () => !signal.aborted);
+        try {
+          const result = await Codec.compress(decoded, { kind: type, limit: (linkedLimit ?? 0) * 1000,
+            mode: linkedLimit === undefined ? "manual" : "limit", quality: 0.92, color: "#ffffff",
+            scale: 1, low: true, lossy: false, dimensions: { ...size, frame: linkedFrame } }, () => !signal.aborted);
+          signal.throwIfAborted();
+          if (linkedLimit !== undefined && result.blob.size > linkedLimit * 1000)
+            throw Error(`Лимит превышен на ${result.blob.size - linkedLimit * 1000} байт. Измените условия в сжатии или требованиях.`);
+          output = result.blob;
+        } finally { decoded.canvas.width = decoded.canvas.height = 0; }
       } else {
         const color = type === "jpeg" && src.alpha ? "#fff" : undefined;
         const { canvas } = await render(src.file, () => !signal.aborted, { ...size, color });
@@ -192,11 +220,15 @@ export function createResize(): Screen {
           canvas.width = canvas.height = 0;
         }
       }
-      save.download = src.file.name.replace(/\.[^.]+$/, "") + "-" + size.w + "x" + size.h +
-        "." + (type === "jpeg" ? "jpg" : type);
+      nameOutput(src.file, size, type);
       showImage();
     }, save);
   };
+
+  function nameOutput(input: File, size: Size, type: string) {
+    save.download = input.name.replace(/\.[^.]+$/, "") + "-" + size.w + "x" + size.h +
+      "." + (type === "jpeg" ? "jpg" : type);
+  }
 
   get("#choose").onclick = get("#replace").onclick = () => file.click();
   file.onchange = () => {
@@ -217,13 +249,17 @@ export function createResize(): Screen {
     get("#status").textContent = "Обработка отменена";
     (output ? save : source ? apply : get("#choose")).focus();
   };
-  get("#remove").onclick = () => {
+  function removePhoto() {
     stop();
     release();
     source = output = undefined;
     get("#name").textContent = get("#source").textContent = "";
     save.removeAttribute("download");
     reset();
+  }
+  get("#remove").onclick = () => {
+    if (source) forgetPhoto(source.file);
+    removePhoto();
     get("#choose").focus();
   };
 
@@ -234,6 +270,33 @@ export function createResize(): Screen {
     root.remove();
   }
   return {
+    photoTask: {
+      discard: removePhoto,
+      current() {
+        if (!source) return;
+        const size = target() ?? { w: source.w, h: source.h }, type = kind() ?? source.kind;
+        const matte = source.alpha && type === "jpeg" ? "#ffffff" : undefined;
+        return { file: source.file, ...size, kind: type, kb: linkedLimit, frame: linkedFrame, matte, matteConfirmed: !!matte && accept.checked,
+          preview: output ? { blob: output, ...size, kind: type, matte: source.alpha && type === "jpeg" ? "#ffffff" : undefined } : undefined };
+      },
+      async adopt(draft) {
+        await process(async signal => {
+          if (source?.file !== draft.file) await open(draft.file, signal);
+          if (!source) return;
+          if (kind() !== draft.kind) accept.checked = false;
+          width.value = String(draft.w);
+          format.value = draft.kind;
+          height.value = String(draft.h);
+          linkedLimit = draft.kb;
+          linkedFrame = draft.frame;
+          accept.checked = !!source.alpha && draft.kind === "jpeg" && draft.matte === "#ffffff" && !!draft.matteConfirmed;
+          const preview = matchingPreview(draft, draft.w, draft.h, draft.kind, linkedLimit === undefined ? undefined : linkedLimit * 1000);
+          output = preview && !(source.alpha && draft.kind === "jpeg" && (!accept.checked || preview.matte !== "#ffffff")) ? preview.blob : undefined;
+          if (output) nameOutput(source.file, draft, draft.kind);
+          showImage();
+        });
+      },
+    },
     async receive(input, signal) {
       if (input.to !== "resize") return "invalid";
       if (signal.aborted) return "stale";

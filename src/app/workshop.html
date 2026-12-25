@@ -46,20 +46,26 @@
 <div class="wrap">
   <div class="top">
     <div>
-      <h1>Все инструменты</h1>
+      <h1 tabindex="-1">Что хотите сделать?</h1>
       <p class="local"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Файлы остаются на вашем устройстве</p>
     </div>
+    <button class="to-directions" hidden>← К направлениям</button>
     <div class="categories" role="group" aria-label="Категории">
       <button aria-pressed="true">Все</button><button aria-pressed="false">Изображения</button
       ><button aria-pressed="false">Документы</button>
     </div>
   </div>
+  <div class="directions">
+    <div class="direction-pair"></div>
+    <button class="all-tools">Все 13 инструментов</button>
+  </div>
+  <div class="catalog" hidden>
   <div class="tools" role="group" aria-label="Инструменты"></div>
   <div id="results" class="visually-hidden">
     <p role="status"></p>
     <button hidden>Показать все инструменты</button>
   </div>
-  <section aria-label="Пример работы">
+  <section class="example-panel" aria-label="Пример работы">
     <div class="copy">
       <div class="demo-nav">
         <div class="kicker"><i aria-hidden="true">✦</i><span id="label">На примере</span></div>
@@ -90,4 +96,5 @@
     </div>
   </section>
   <footer>В демонстрациях используются условные данные</footer>
+  </div>
 </div>

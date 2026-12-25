@@ -1,0 +1,36 @@
+<div class="intro">
+  <div class="photo-heading"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-6l4-3 4 3v6ZM8 10l4 3 4-3"/></svg></span><h1>Фото товаров</h1></div>
+  <p class="secure">Фото остаются на устройстве</p>
+</div>
+<input id="file" type="file" multiple accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+<section class="panel stage">
+  <div id="drop">
+    <div class="product-example" aria-hidden="true"><div class="scene"><span></span></div><b>→</b><div class="card-example"><span></span></div></div>
+    <h2>Подготовьте серию на белом фоне</h2>
+    <p>Выберите, перетащите или вставьте от 1 до 10 статичных фотографий.</p>
+    <button class="main" id="choose">Выбрать фото</button>
+    <p class="input-limits">JPG, PNG, WebP · до 16 Мп и 32 МиБ на фото</p>
+  </div>
+  <div id="editor" hidden>
+    <div class="product-actions"><h2 id="count"></h2><button class="soft" id="replace">Заменить фото</button><button class="soft" id="clear">Очистить</button></div>
+    <div class="product-settings">
+      <fieldset><legend>Исходные фото</legend>
+        <label><input type="radio" name="mode" id="ai" checked> Убрать фон с помощью ИИ</label>
+        <label><input type="radio" name="mode" id="ready"> Готовый прозрачный PNG</label>
+        <p id="model-hint">При первом запуске ИИ загрузится около 16 МБ ресурсов.</p>
+      </fieldset>
+      <div class="product-size">
+        <label for="size">Холст</label><select id="size"><option value="portrait">3:4 · 900 × 1200</option><option value="square">1:1 · 1200 × 1200</option><option value="custom">Свой размер</option></select>
+        <div id="product-custom" hidden><label>Ширина, px<input id="width" type="number" min="64" max="4096" step="1" value="900"></label><label>Высота, px<input id="height" type="number" min="64" max="4096" step="1" value="1200"></label></div>
+        <label>Поля, % <input id="margin" type="number" min="0" max="45" step="1" value="10"></label>
+        <p>Минимальный отступ от каждого края. Пропорции товара сохраняются.</p>
+      </div>
+    </div>
+    <div class="product-actions"><button class="main" id="apply">Подготовить карточки</button><button class="soft" id="cancel" hidden>Отмена</button><button class="main" id="zip" hidden>Скачать ZIP</button></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <h2 id="results-title" tabindex="-1">Фотографии и результаты</h2>
+    <div id="results" class="product-grid"></div>
+  </div>
+  <p id="error" role="alert" hidden></p>
+</section>
+<p class="product-note">Проверьте границы товара на готовых карточках. Форматы универсальные, требования площадки уточняйте отдельно.</p>

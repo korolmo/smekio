@@ -6,7 +6,8 @@ test("из редактора в каталог и обратно", async ({ pag
   await expect(title).toHaveText("Размеры на фото");
   await page.getByRole("link", { name: "Все инструменты", exact: true }).click();
   await expect(page).toHaveURL(/#\/tools$/);
-  await expect(title).toHaveText("Все инструменты");
+  await expect(title).toHaveText("Что хотите сделать?");
+  await page.getByRole("region", { name: "Фото", exact: true }).getByRole("button", { name: "Ещё действия · 5" }).click();
   await page.getByRole("link", { name: "Размеры на фото", exact: true }).click();
   await expect(page).toHaveURL(/#\/measure$/);
   await expect(title).toHaveText("Размеры на фото");
@@ -20,6 +21,7 @@ test("каталог не загружает редактор, неизвест�
   await expect(page.locator("h1:visible")).toBeFocused();
   await expect(page.getByRole("alert")).toContainText("недоступен");
   const initial = assets.slice();
+  await page.getByRole("region", { name: "Фото", exact: true }).getByRole("button", { name: "Ещё действия · 5" }).click();
   await page.getByRole("link", { name: "Размеры на фото", exact: true }).click();
   await expect(page).toHaveTitle(/Размеры на фото/);
   const added = assets.filter((url) => !initial.includes(url));
@@ -39,13 +41,13 @@ test("возврат сохраняет подпись и ввод, Escape в к
   await page.locator("#value").fill("95");
   for (let n = 0; n < 10; n++) {
     await page.getByRole("link", { name: "Все инструменты", exact: true }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Что хотите сделать?");
     await page.keyboard.press("Escape");
     await page.goBack();
     await expect(page.locator("#value")).toHaveValue("95");
   }
   await page.goForward();
-  await expect(page).toHaveTitle(/Все инструменты/);
+  await expect(page).toHaveTitle(/Что хотите сделать/);
   await page.goBack();
   await page.locator("#cancel").click();
   await expect(page.getByRole("button", { name: "94 см" })).toBeVisible();

@@ -1,5 +1,5 @@
 import { test, expect } from "./browser";
-import { picture, download } from "./files";
+import { documentFile, picture, download } from "./files";
 test("10 кругов, одна вставка и освобождение ресурсов", async ({ page }) => {
   test.setTimeout(90000);
   await page.addInitScript(() => {
@@ -38,6 +38,7 @@ test("10 кругов, одна вставка и освобождение ре�
   for (let i = 0; i < 10; i++) {
     // Mix browser Back with catalog links to stay below WebKit's 100 pushState calls in 10 s.
     await page.locator('header a[href="#/tools"]').click();
+    if (i === 0) await page.getByRole("button", { name: "Все 13 инструментов" }).click();
     for (const id of ["photo-pdf", "measure", "resize", "hide", "compress"]) {
       await page.locator('article a[href="#/' + id + '"]').click();
       await expect(page.locator("#file")).toBeAttached();
@@ -98,16 +99,22 @@ for (const [width, height] of [
       expect(layout).toEqual({ bad: [], overflow: false });
     }
     await check();
-    for (const id of ["compress", "photo-pdf", "measure", "resize", "hide"]) {
+    await page.getByRole("button", { name: "Все 13 инструментов" }).click();
+    await check();
+    for (const id of ["compress", "photo-pdf", "measure", "resize", "hide", "pdf-compress"]) {
       await page.locator('article a[href="#/' + id + '"]').press("Enter");
       await expect(page.locator("h1:visible")).toBeFocused();
       await check();
-      await page.locator("#file").setInputFiles(await picture(page));
+      await page.locator("#file").setInputFiles(id === "pdf-compress" ? await documentFile("text.pdf", [200]) : await picture(page));
       if (id === "compress") {
         await page.locator("#apply").click();
         await expect(page.locator("#continue")).toBeVisible();
       }
       if (id === "photo-pdf") {
+        await page.locator("#build").click();
+        await expect(page.locator("#save")).toBeVisible();
+      }
+      if (id === "pdf-compress") {
         await page.locator("#build").click();
         await expect(page.locator("#save")).toBeVisible();
       }

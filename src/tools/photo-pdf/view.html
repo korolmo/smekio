@@ -69,6 +69,19 @@
         <p id="note"></p>
       </fieldset>
     </details>
+    <fieldset id="pdf-limit-options">
+      <legend>Размер файла (необязательно)</legend>
+      <label for="pdf-limit">Максимальный размер PDF</label>
+      <div class="limit-fields">
+        <input id="pdf-limit" type="text" inputmode="decimal" placeholder="Без ограничения" aria-describedby="limit-help limit-error" />
+        <select id="pdf-unit" aria-label="Единица размера PDF">
+          <option value="1000">КБ</option>
+          <option value="1000000">МБ</option>
+        </select>
+      </div>
+      <p id="limit-help">Пустое поле — обычное качество. 1 КБ = 1000 байт, 1 МБ = 1000 КБ.</p>
+      <p id="limit-error" role="alert" hidden></p>
+    </fieldset>
     <p class="limits">
       В PDF — копии JPG до 4 Мп и 2560 px, вместе до
       64 МиБ. Проверьте мелкий текст после сборки.
@@ -93,7 +106,13 @@
             <p id="size"></p>
           </div>
         </div>
+        <p id="limit-result" hidden></p>
+      <p id="readability" hidden>Размер проверен. Проверьте читаемость мелкого текста и деталей при масштабе 100% перед отправкой.</p>
+        <button id="review" class="soft" hidden>Проверить страницы PDF</button>
+        <p id="compatibility" hidden></p>
         <a id="save" class="main" download="smekio.pdf">Скачать PDF ↓</a>
+        <button id="share" class="soft" hidden>Поделиться</button>
+        <p id="share-status" role="status" aria-atomic="true"></p>
       </div>
     </div>
   </section>

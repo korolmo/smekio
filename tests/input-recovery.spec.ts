@@ -76,6 +76,7 @@ test("на 320 × 480 кнопки первого выбора целиком в
   await page.setViewportSize({ width: 320, height: 480 });
   for (const [id, title] of [
     ["scanner", "Сканер"], ["pdf-merge", "Объединить PDF"], ["pdf-split", "Разделить PDF"],
+    ["pdf-compress", "Сжать PDF"], ["ocr", "Распознать текст"], ["remove-bg", "Убрать фон"], ["products", "Фото товаров"],
     ["photo-pdf", "Фото в PDF"], ["compress", "Сжать фото"], ["resize", "Изменить размер и формат"],
     ["hide", "Скрыть данные"], ["measure", "Размеры на фото"],
   ]) {

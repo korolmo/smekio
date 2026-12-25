@@ -126,7 +126,7 @@ test("поздний ответ камеры освобождает дорожк
   await page.goto("/#/measure");
   await page.locator("#camera").click();
   await page.locator('a[href="#/tools"]').click();
-  await expect(page.locator('h1:visible')).toHaveText('Все инструменты');
+  await expect(page.locator('h1:visible')).toHaveText('Что хотите сделать?');
   await page.evaluate(() => {
     (
       window as unknown as { testCamera: { release: () => void } }

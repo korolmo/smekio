@@ -102,7 +102,7 @@ test("после сжатия на телефоне выбор фото идёт
   await page.goto("/#/compress");
   await expect(page.locator("#choose")).toBeVisible();
   await page.getByRole("link", { name: "Все инструменты" }).click();
-  await page.getByRole("link", { name: "Фото в PDF", exact: true }).click();
+  await page.getByRole("link", { name: "Собрать PDF", exact: true }).click();
   const options = page.locator("#settings summary");
   await expect(options).toBeVisible();
   for (const width of [390, 320, 768]) {

@@ -188,6 +188,12 @@ export function createScanner(): Screen {
     const scan = original(new File([blob], "Скан.png", { type: blob.type }));
     await send({ to: "photo-pdf", images: [scan] }, signal);
   });
+  get("#send-ocr").onclick = () => void perform("Готовим страницу…", async signal => {
+    const blob = await run(s => encode(result, "image/png", undefined, s), signal);
+    signal.throwIfAborted();
+    const scan = original(new File([blob], "Скан.png", { type: blob.type }));
+    await send({ to: "ocr", image: scan }, signal);
+  });
 
   function clear() {
     draft = undefined;

@@ -1,0 +1,26 @@
+.ocr-tool { --tone: #287c99; }
+.ocr-tool .wrap { max-width: 780px; padding-bottom: 30px; }
+.ocr-tool .panel { margin-bottom: 16px; min-width: 0; overflow-wrap: anywhere; }
+.ocr-tool #result { padding: clamp(14px, 3vw, 24px); }
+.ocr-tool #result-title { margin-bottom: 16px; scroll-margin-top: 16px; }
+.ocr-tool #result-note { margin-bottom: 12px; }
+.ocr-tool #pdf-note { margin: 12px 0 0; font-size: 14px; line-height: 1.5; }
+.ocr-tool #source { display: grid; gap: 12px; }
+.ocr-tool .ocr-actions button { padding: 8px 16px; }
+.ocr-tool .photo-heading h1 { font-size: clamp(25px, 7vw, 42px); }
+.ocr-tool #status { margin-block: 12px; }
+.ocr-tool .settings { display: grid; gap: 12px; }
+.ocr-tool .settings[hidden], .ocr-tool [hidden] { display: none !important; }
+.ocr-tool label { display: block; font-weight: 720; }
+.ocr-tool select, .ocr-tool input[type=text], .ocr-tool textarea { width: 100%; max-width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: var(--card); color: var(--ink); font: inherit; }
+.ocr-tool textarea { margin-block: 8px; resize: vertical; min-height: 180px; }
+.ocr-tool .ocr-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 580px) {
+  .ocr-tool #result .ocr-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ocr-tool #result button { padding-inline: 5px; }
+  .ocr-tool #save-pdf { grid-column: 1 / -1; }
+}
+.ocr-tool .ocr-check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ocr-tool input[type=checkbox] { width: 22px; min-width: 22px; accent-color: var(--blue); }
+.ocr-tool p { overflow-wrap: anywhere; }
+.ocr-tool #error { color: light-dark(#a22929, #ffaeae); }

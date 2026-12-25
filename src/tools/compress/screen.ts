@@ -1,5 +1,5 @@
 import type { Receiver } from "../../app/transfer";
-import { send } from "../../app/shell";
+import { send, forgetPhoto } from "../../app/shell";
 import { original, asFile, type ImageRef } from "../../app/session";
 import { summary, compressRow, compressedCopy, type Row } from "./batch";
 import { create as zip } from "../../files/zip";
@@ -12,10 +12,15 @@ import { prefs } from "../../app/preferences";
 import { run as job } from "../../app/jobs";
 import { bindInputs } from "../../app/inputs";
 import { Codec, type Source, type Options, type Result } from "./codec";
-export function createCompression() {
+import { matchingPreview, type PhotoDraft } from "../../app/photo-task";
+export function createCompression(seriesOnly = false) {
   const root = document.createElement("div");
   root.className = "compression";
   root.innerHTML = '<div class="wrap">' + template + "</div>";
+  if (seriesOnly) {
+    root.querySelector("h1")!.textContent = "Серия и ZIP";
+    root.querySelector<HTMLElement>("#demo")!.hidden = true;
+  }
   function $(s: "#copy" | "#original"): HTMLImageElement;
   function $(s: "#save" | "#batchZip"): HTMLAnchorElement;
   function $(s: "#batchProgress"): HTMLProgressElement;
@@ -44,6 +49,7 @@ export function createCompression() {
   const kindName = (k: string) => (k === "jpeg" ? "JPG" : k.toUpperCase());
   let src: (Source & { url: string }) | null = null,
     result: (Result & { ref: ImageRef; kind: string; url: string }) | null = null;
+  let linkedDimensions: Options["dimensions"];
   let mode = "limit",
     preset = "500",
     generation = 0,
@@ -66,6 +72,7 @@ export function createCompression() {
       scale: 1,
       low: false,
       lossy: kind === "png" && $("#pngMode").value === "max",
+      dimensions: linkedDimensions,
     };
   }
   function notice(title: string, msg: string) {
@@ -147,7 +154,9 @@ export function createCompression() {
           : mode === "auto"
             ? "Автоматическое сжатие"
             : "Ваши настройки",
-        "Формат копии — " + kindName(kind) + ". Оригинал останется на устройстве.",
+        "Формат копии — " + kindName(kind) + ". " +
+        (linkedDimensions ? `Размер ${linkedDimensions.w} × ${linkedDimensions.h} px. ` : "") +
+        "Оригинал останется на устройстве.",
       );
   }
   function clear() {
@@ -160,6 +169,7 @@ export function createCompression() {
       URL.revokeObjectURL(src.url);
     }
     src = null;
+    linkedDimensions = undefined;
     $("#file").value = "";
     $("#accept").checked = false;
     show("#start", true);
@@ -198,7 +208,7 @@ export function createCompression() {
   root
     .querySelectorAll<HTMLButtonElement>("[data-pos]")
     .forEach((b) => (b.onclick = () => split(b.dataset.pos!)));
-  async function load(file: File) {
+  async function load(file: File, draft?: PhotoDraft) {
     if (!file || busy) return;
     const ticket = ++generation;
     active(true);
@@ -214,6 +224,12 @@ export function createCompression() {
       const url = URL.createObjectURL(file);
       if (src) URL.revokeObjectURL(src.url);
       src = { ...next, url };
+      linkedDimensions = draft ? { w: draft.w, h: draft.h, frame: draft.frame } : undefined;
+      if (draft) {
+        $("#format").value = draft.kind;
+        $("#pngMode").value = "lossless";
+        if (draft.kb !== undefined) setSearchLimit(draft.kb);
+      }
       zoom = false;
       $("#accept").checked = false;
       text("#name", file.name);
@@ -243,7 +259,7 @@ export function createCompression() {
   }
   function receive(files: File[]) {
     if (!files.length || busy || running) return;
-    if (!src && (files.length > 1 || rows.length)) {
+    if (!src && (seriesOnly || files.length > 1 || rows.length)) {
       rows.push(
         ...files.map((file): Row => ({
           input: original(file),
@@ -293,6 +309,7 @@ export function createCompression() {
     }
   };
   $("#clear").onclick = () => {
+    if (src) forgetPhoto(src.file);
     clear();
     $("#choose").focus();
   };
@@ -435,7 +452,7 @@ export function createCompression() {
       const r = await job(async () => {
         if (
           !source.canvas.width &&
-          !(opt.mode === "limit" && source.kind === opt.kind && source.file.size <= opt.limit)
+          !(opt.mode === "limit" && !opt.dimensions && source.kind === opt.kind && source.file.size <= opt.limit)
         ) {
           const decoded = await Codec.read(source.file, () => ticket === generation);
           if (ticket !== generation) {
@@ -896,9 +913,58 @@ export function createCompression() {
     }
     root.remove();
   }
+  function setSearchLimit(kb: number) {
+    mode = "limit";
+    buttons("[data-mode]", "mode", mode);
+    if ([200, 500, 1000].includes(kb)) setLimit(String(kb));
+    else {
+      $("#custom").value = String(kb);
+      setLimit("custom");
+    }
+  }
   return {
     activate,
     suspend,
+    photoTask: {
+      current() {
+        if (!src) return;
+        const opt = opts();
+        const matte = src.alpha && opt.kind === "jpeg" ? opt.color : undefined;
+        return { file: src.file, kind: opt.kind, w: result?.w ?? linkedDimensions?.w ?? src.w,
+          h: result?.h ?? linkedDimensions?.h ?? src.h, kb: mode === "limit" ? opt.limit / 1000 : undefined,
+          frame: linkedDimensions?.frame, matte, matteConfirmed: !!matte && $("#accept").checked,
+          preview: result && !$("#result").hidden ? { blob: result.blob, w: result.w, h: result.h, kind: result.kind,
+            matte: src.alpha && result.kind === "jpeg" ? opt.color : undefined } : undefined };
+      },
+      isSeries: () => seriesOnly || rows.length > 0,
+      discard: clear,
+      async adopt(draft: PhotoDraft) {
+        if (rows.length || seriesOnly) return;
+        if (src?.file !== draft.file) await load(draft.file, draft);
+        else {
+          linkedDimensions = { w: draft.w, h: draft.h, frame: draft.frame };
+          if ($("#format").value !== draft.kind) {
+            $("#format").value = draft.kind;
+            $("#pngMode").value = "lossless";
+            $("#accept").checked = false;
+          }
+          if (draft.kb !== undefined) setSearchLimit(draft.kb);
+          else refresh();
+        }
+        if (src?.file !== draft.file || !root.isConnected || life.signal.aborted) return;
+        if (src.alpha && draft.kind === "jpeg") {
+          if (draft.matte) $("#color").value = draft.matte;
+          $("#accept").checked = !!draft.matteConfirmed && draft.matte === $("#color").value;
+          refresh();
+        }
+        const opt = opts();
+        const preview = matchingPreview(draft, draft.w, draft.h, opt.kind, opt.mode === "limit" ? opt.limit : undefined);
+        if (preview && !(src.alpha && opt.kind === "jpeg" && (!$("#accept").checked || preview.matte !== opt.color))) {
+          render({ ...preview, original: preview.blob === src.file }, opt, true);
+        }
+      },
+    },
+    setSearchLimit,
     receive: acceptMarked,
     dispose() {
       suspend();

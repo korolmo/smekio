@@ -13,6 +13,7 @@ for (const tool of tools) {
       await page.setViewportSize({ width, height: 900 });
       await page.addInitScript(() => localStorage.setItem("smekio.preferences.v1", JSON.stringify({ theme: "light", fox: true })));
       await page.goto("/#/tools");
+      await page.getByRole("button", { name: "Все 13 инструментов" }).click();
       await page.getByRole("link", { name: tool.name, exact: true }).click();
       await expect(page.locator(".photo-heading .tool-icon")).toBeVisible();
       await expect(page.locator(".intro .secure")).toBeVisible();

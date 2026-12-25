@@ -1,5 +1,6 @@
+import { makeSearchable } from "../ocr/searchable";
 import type { Request, Reply } from "./client";
-import { extractPdf, extractPdfGroups, inspectPdf, mergePdfs } from "./operations";
+import { editPdf, extractPdf, extractPdfGroups, inspectPdf, mergePdfs } from "./operations";
 import { checkSize } from "./limits";
 import { create } from "../../files/zip";
 
@@ -22,8 +23,10 @@ scope.onmessage = async ({ data }) => {
       return;
     }
     const value = data.kind === "inspect" ? await inspectPdf(bytes[0])
+      : data.kind === "searchable" ? await makeSearchable(bytes[0], data.pages)
       : data.kind === "merge" ? await mergePdfs(bytes)
-        : await extractPdf(bytes[0], data.pages);
+        : data.kind === "edit" ? await editPdf(bytes[0], data.pages)
+          : await extractPdf(bytes[0], data.pages);
     scope.postMessage({ value }, typeof value === "number" ? [] : [value.buffer]);
   } catch (error) {
     scope.postMessage({ error: error instanceof Error ? error.message : "Не удалось обработать PDF." });

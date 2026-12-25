@@ -29,6 +29,7 @@ async function drag(page: Page, x: number, y: number, endX: number, endY: number
 
 test("из мастерской — закрыть номер на фото и скачать непрозрачную копию", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("region", { name: "Фото", exact: true }).getByRole("button", { name: "Ещё действия · 5" }).click();
   const link = page.getByRole("link", { name: "Скрыть данные", exact: true });
   await expect(link).toBeVisible();
   await link.click();
@@ -131,7 +132,7 @@ test("с клавиатуры — две области, отмена, возв�
   const old = await save.getAttribute("href");
   const canvas = await page.locator("canvas").elementHandle();
   await page.locator("header a").first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Что хотите сделать?");
   expect(await canvas!.evaluate(c => (c as HTMLCanvasElement).width)).toBe(0);
   expect(await page.evaluate(u => fetch(u!).then(() => true, () => false), old)).toBe(false);
   await page.goBack();
@@ -347,11 +348,11 @@ test("при возврате к фото с клавиатуры видны и 
   await expect(area).toBeFocused();
   await expect(page.locator("#hint")).toContainText("Указатель");
   await expect(save).toBeVisible();
-  const status = await page.getByRole("status").innerText();
+  const status = await page.getByRole("status").filter({ hasText: "Копия готова" }).innerText();
   expect(status.replace(/\s/g, "")).toContain(String(bytes));
   await area.press("Enter");
   await expect(save).toBeHidden();
   await area.press("Escape");
   await expect(save).toBeVisible();
-  expect((await page.getByRole("status").innerText()).replace(/\s/g, "")).toContain(String(bytes));
+  expect((await page.getByRole("status").filter({ hasText: "Копия готова" }).innerText()).replace(/\s/g, "")).toContain(String(bytes));
 });

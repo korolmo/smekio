@@ -1,0 +1,133 @@
+<section class="requirements-tool">
+  <div class="requirements-heading">
+    <div>
+      <h1>Фото по требованиям</h1>
+      <p>Фото обрабатывается на устройстве.</p>
+    </div>
+    <div id="drop">
+      <input id="file" type="file" aria-label="Фотография для проверки" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+      <div class="photo-select-actions">
+        <button id="choose" type="button" class="primary" aria-controls="file">Выбрать фото</button>
+        <button id="remove" type="button" hidden>Убрать фото</button>
+      </div>
+      <p>JPG, PNG, WebP · до 16 Мп и 8192 px по стороне.</p>
+      <p id="replacement-error" role="alert" hidden></p>
+      <button id="restore" type="button" hidden>Вернуться к предыдущему фото</button>
+    </div>
+  </div>
+  <fieldset id="extra" class="requirements-card requirements-command" aria-label="Условия фото">
+    <div class="requirements-entry">
+      <label for="requirements-text">Условия одной строкой</label>
+      <div class="entry-actions">
+        <textarea id="requirements-text" rows="1" maxlength="2000" placeholder="JPG 800×600 до 300 КБ" aria-describedby="entry-help"></textarea>
+        <button class="primary" type="button" id="parse">Применить</button>
+      </div>
+      <p id="entry-help">Действующие условия показаны в плане.</p>
+      <p id="parse-status" role="status" aria-live="polite" hidden></p>
+    </div>
+    <div class="requirements-presets">
+      <div role="group" aria-label="Готовые условия">
+        <div class="preset-heading"><strong>Готовые условия</strong><button type="button" id="as-source" disabled>Как в исходнике</button></div>
+        <div class="preset-actions">
+          <button type="button" data-preset="form">Анкета · 800 × 600</button>
+          <button type="button" data-preset="square">Квадрат · 1:1</button>
+          <button type="button" data-preset="portrait">Портрет · 3:4</button>
+        </div>
+      </div>
+      <details class="requirements-templates">
+        <summary>Шаблоны требований</summary>
+        <label>Выбрать шаблон<select id="template"><option value="">Выберите шаблон</option></select></label>
+        <div class="template-actions">
+          <button type="button" id="use-template" disabled>Применить шаблон</button>
+          <button type="button" id="delete-template" disabled>Удалить шаблон</button>
+        </div>
+        <label>Название шаблона<input id="template-name" type="text" maxlength="60" placeholder="Например, моя анкета"></label>
+        <label>Категория<select id="category"><option value="own">Собственные настройки</option><option value="forms">Анкеты</option><option value="market">Маркетплейсы</option></select></label>
+        <button type="button" id="add-template">Сохранить шаблон</button>
+        <p>Ваши шаблоны доступны до перезагрузки или закрытия этой вкладки.</p>
+        <p id="template-status" role="status" aria-live="polite" hidden></p>
+      </details>
+    </div>
+  </fieldset>
+  <div class="requirements-grid">
+    <div class="requirements-card requirements-preview">
+      <div class="preview-head">
+        <h2>Проверка фото</h2>
+        <p id="name" hidden></p>
+      </div>
+      <p id="status" role="status" aria-live="polite" tabindex="-1">Выберите фото</p>
+      <div id="empty" class="requirements-empty">
+        <div id="requirements-fox" aria-hidden="true"></div>
+        <p>Например, для условий JPG 800×600 до 300 КБ здесь появятся кадр и результаты проверки каждого свойства.</p>
+      </div>
+      <div id="framing" hidden>
+        <h3>Выберите область кадра</h3>
+        <p id="crop-help">Перетащите рамку или переместите стрелками. Home и End — к противоположным краям. Масштаб меняет размер рамки.</p>
+        <div class="crop-stage" id="crop-stage">
+          <img id="source-image" alt="Исходное фото" draggable="false">
+          <button type="button" id="crop-area" aria-label="Область кадрирования" aria-describedby="crop-help"></button>
+        </div>
+        <label>Масштаб кадрирования<input id="zoom" type="range" min="1" max="4" step="0.05" value="1"></label>
+        <button id="center" type="button">По центру</button>
+      </div>
+      <h3 id="draft-title" hidden>Предпросмотр кадра</h3>
+      <canvas id="draft" role="img" aria-label="Предпросмотр кадра" hidden></canvas>
+      <img id="preview" hidden alt="Проверенная копия">
+      <h3 id="caption" hidden>Исходное фото</h3>
+      <ul id="checks"></ul>
+      <section id="conflict" class="requirements-conflict" aria-labelledby="conflict-title" hidden>
+        <h3 id="conflict-title" tabindex="-1">Лимит превышен</h3>
+        <p id="excess"></p>
+        <p>Выберите допустимое изменение условий и подготовьте копию снова.</p>
+        <div class="conflict-actions">
+          <button type="button" id="smaller"></button>
+          <button type="button" id="other-format"></button>
+          <button type="button" id="higher-limit"></button>
+        </div>
+      </section>
+      <p id="error" role="alert" tabindex="-1" hidden></p>
+      <a id="save" class="primary" download hidden>Скачать проверенное фото</a>
+      <p class="check-note">Проверяются свойства файла. У организации могут быть дополнительные условия приёма.</p>
+    </div>
+    <div class="requirements-card requirements-settings">
+      <section id="plan" class="requirements-plan" aria-labelledby="plan-title">
+        <h2 id="plan-title">План обработки</h2>
+        <table>
+          <thead><tr><th scope="col">Параметр</th><th scope="col">Исходник</th><th scope="col">Результат</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Формат</th><td id="plan-source-format">—</td><td><span aria-hidden="true">→</span> <span id="plan-target-format">Как в исходнике</span></td></tr>
+            <tr><th scope="row">Размеры</th><td id="plan-source-size">—</td><td><span aria-hidden="true">→</span> <span id="plan-target-size">Как в исходнике</span></td></tr>
+            <tr><th scope="row">Вес</th><td id="plan-source-bytes">—</td><td><span aria-hidden="true">→</span> <span id="plan-target-limit">Как в исходнике</span></td></tr>
+          </tbody>
+        </table>
+        <p id="plan-frame" hidden></p>
+        <p>Фактический вес проверим после подготовки копии.</p>
+      </section>
+      <details id="manual-settings">
+        <summary>Настроить вручную</summary>
+        <fieldset id="options">
+          <legend>Параметры файла</legend>
+          <div class="file-parameters">
+            <label>Формат<select id="format"><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label>
+            <label>Лимит, КБ<input id="limit" type="number" min="1" max="1000000" value="300" required></label>
+            <label>Ширина, px<input id="width" type="number" min="1" max="8192" value="800" required></label>
+            <label>Высота, px<input id="height" type="number" min="1" max="8192" value="600" required></label>
+          </div>
+          <p>1 КБ — 1000 байт. При несовпадении пропорций:</p>
+          <div class="frame-options" role="group" aria-label="Как вписать фото">
+            <label class="radio"><input type="radio" name="frame" value="crop" checked> Центральная обрезка</label>
+            <label class="radio"><input type="radio" name="frame" value="manual"> Ручное кадрирование</label>
+            <label class="radio"><input type="radio" name="frame" value="fields"> С белыми полями</label>
+            <label class="radio"><input type="radio" name="frame" value="blur"> С размытыми полями</label>
+          </div>
+        </fieldset>
+      </details>
+      <div id="matte" class="requirements-matte" hidden>
+        <p>JPG не поддерживает прозрачность. Прозрачные участки будут белыми.</p>
+        <label class="radio"><input type="checkbox" id="accept"> Заменить прозрачность на белый фон</label>
+      </div>
+      <button id="apply" type="button" class="primary" disabled>Подготовить копию</button>
+      <button id="cancel" type="button" hidden>Отмена</button>
+    </div>
+  </div>
+</section>

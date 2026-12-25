@@ -1,4 +1,5 @@
 import { installPreview } from "./preview";
+import { parsePdfLimit } from "../pdf-limit";
 import { asFile } from "../../app/session";
 import type { Receiver } from "../../app/transfer";
 import "./style.css";
@@ -6,10 +7,12 @@ import "../../app/media.css";
 import "../../app/photo-workflow.css";
 import template from "./view.html?raw";
 import { Pdf } from "./pdf";
+import { compatibilityWarning } from "../document-pdf/limits";
 import { photo, encode } from "./photo";
 import { prefs } from "../../app/preferences";
 import { bindInputs } from "../../app/inputs";
 import { run } from "../../app/jobs";
+import { bindResultShare } from "../../share";
 export type Row = {
   file: File;
   li: HTMLLIElement;
@@ -26,12 +29,12 @@ export function createPdf() {
   root.className = "pdf-tool";
   root.innerHTML = '<div class="wrap">' + template + "</div>";
   function $(s: "#preview" | "#omit" | "#removeAll"): HTMLDialogElement;
-  function $(s: "#orientation" | "#format" | "#margin"): HTMLSelectElement;
+  function $(s: "#orientation" | "#format" | "#margin" | "#pdf-unit"): HTMLSelectElement;
   function $(s: "#progress"): HTMLProgressElement;
   function $(s: "#settings"): HTMLDetailsElement;
   function $(s: "#save"): HTMLAnchorElement;
-  function $(s: "#file" | "#accept"): HTMLInputElement;
-  function $(s: "#options"): HTMLFieldSetElement;
+  function $(s: "#file" | "#accept" | "#pdf-limit"): HTMLInputElement;
+  function $(s: "#options" | "#pdf-limit-options"): HTMLFieldSetElement;
   function $(s: string): HTMLButtonElement;
   function $(s: string): HTMLElement {
     return root.querySelector<HTMLElement>(s)!;
@@ -44,12 +47,17 @@ export function createPdf() {
   let task: Job | null = null,
     output: { url: string; blob: Blob; copies: Map<Row, Blob> } | null = null,
     life = new AbortController();
+  const refreshShare = bindResultShare($("#share"), $("#share-status"), save.download, () => root.isConnected && !task ? output?.blob : undefined);
   $("#settings").open = matchMedia("(min-width:801px)").matches;
   const options = () => ({
     format: $("#format").value,
     orientation: $("#orientation").value,
     margin: Number($("#margin").value),
   });
+  const qualities = [0.92, 0.86, 0.80, 0.74, 0.68];
+  function limitBytes(): number | null {
+    return parsePdfLimit($("#pdf-limit").value, $("#pdf-unit").value);
+  }
   function box(row: Row) {
     const { width: w, height: h } = row.source!;
     return row.turns % 2 ? Pdf.layout(h, w, options()) : Pdf.layout(w, h, options());
@@ -108,8 +116,12 @@ export function createPdf() {
     save.removeAttribute("href");
     if (output?.url) URL.revokeObjectURL(output.url);
     output = null;
+    refreshShare();
     $("#result").hidden = true;
+    $("#compatibility").hidden = true;
     $("#size").textContent = "";
+    $("#limit-result").hidden = $("#readability").hidden = $("#review").hidden = true;
+    $("#limit-result").textContent = "";
     delete $("#size").dataset.bytes;
     $("#error").hidden = true;
     statusBox.textContent = "";
@@ -136,6 +148,7 @@ export function createPdf() {
     return paper;
   }
   function controls() {
+    refreshShare();
     const opt = options(),
       isPhoto = opt.format === "photo";
     $("#paper").hidden = isPhoto;
@@ -161,14 +174,18 @@ export function createPdf() {
     const ready = rows.filter((r) => r.state === "ready").length;
     const waiting = rows.some((r) => r.state === "waiting");
     const blocked = rows.some((r) => r.layoutError);
-    for (const target of ["#add", "#clear", "#options", "#accept", "#choose"])
+    const invalidLimit = Number.isNaN(limitBytes());
+    $("#limit-error").hidden = !invalidLimit;
+    $("#limit-error").textContent = invalidLimit ? "Введите положительное число (не менее 1 байта) или оставьте поле пустым." : "";
+    $("#pdf-limit").setAttribute("aria-invalid", String(invalidLimit));
+    for (const target of ["#add", "#clear", "#options", "#pdf-limit-options", "#accept", "#choose"])
       $(target).disabled = !!task;
     $("#resume").hidden = !!task || !waiting;
     $("#cancel").hidden = $("#progress").hidden = !task;
     $("#cancel").disabled = !!task?.cancelled;
     build.hidden = !!task || waiting || !!output;
     build.disabled =
-      !!task || waiting || blocked || !ready || !!(transparent.length && !$("#accept").checked);
+      !!task || waiting || blocked || invalidLimit || !ready || !!(transparent.length && !$("#accept").checked);
     build.textContent = ready && ready < n ? "Собрать из " + ready + " фото" : "Собрать PDF";
     if (output) statusBox.textContent = "";
     else if (!task) {
@@ -282,6 +299,10 @@ export function createPdf() {
   $("#options").onchange = () => {
     resetResult();
     refresh();
+  };
+  $("#pdf-limit").oninput = $("#pdf-unit").onchange = () => {
+    resetResult();
+    controls();
   };
   $("#accept").onchange = () => {
     resetResult();
@@ -402,53 +423,82 @@ export function createPdf() {
   async function assemble() {
     if (task || build.disabled) return;
     const selected = rows.filter((r) => r.state === "ready");
-    const job = start(selected.length),
-      pages = [],
-      copies = new Map();
-    let bytes = 0;
+    const target = limitBytes();
+    const attempts = target === null ? qualities.slice(0, 1) : qualities;
+    const job = start(selected.length * attempts.length);
+    const valid = () => !job.cancelled && task === job;
+    let lastSize: number | undefined;
     try {
-      for (const row of selected) {
-        const number = rows.indexOf(row) + 1;
-        statusBox.textContent = "Собираем PDF · " + (pages.length + 1) + " из " + selected.length;
-        let canvas, blob;
-        try {
-          canvas = (await run(() => photo(row.file, () => !job.cancelled, row.turns), life.signal)).canvas;
-          if (job.cancelled) return;
-          blob = await run(() => encode(canvas!), life.signal);
-          if (job.cancelled) return;
-          pages.push({ blob, w: canvas.width, h: canvas.height, box: box(row) });
-        } catch (e) {
-          if (!job.cancelled) failRow(row, e);
-          return;
-        } finally {
-          release(canvas);
+      for (const [attempt, quality] of attempts.entries()) {
+        const pages: Parameters<typeof Pdf.write>[0] = [];
+        const copies = new Map<Row, Blob>();
+        let bytes = 0;
+        let exceeded = false;
+        for (const row of selected) {
+          if (!valid()) return;
+          const number = rows.indexOf(row) + 1;
+          statusBox.textContent = (attempt ? "Подбираем размер PDF" : "Собираем PDF") +
+            " · " + (pages.length + 1) + " из " + selected.length;
+          let canvas, blob;
+          try {
+            // Each attempt starts with the selected source at the original working dimensions.
+            canvas = (await run(() => photo(row.file, valid, row.turns), life.signal)).canvas;
+            if (!valid()) return;
+            blob = await run(() => encode(canvas!, quality), life.signal);
+            if (!valid()) return;
+            pages.push({ blob, w: canvas.width, h: canvas.height, box: box(row) });
+          } catch (e) {
+            if (valid()) failRow(row, e);
+            return;
+          } finally {
+            release(canvas);
+          }
+          try {
+            bytes = Pdf.addSize(bytes, blob.size);
+          } catch (e) {
+            if (target === null) throw Error("Страница " + number + ". " + (e as Error).message);
+            exceeded = true;
+            break;
+          }
+          copies.set(row, blob);
+          $("#progress").value = attempt * selected.length + pages.length;
         }
-        try {
-          bytes = Pdf.addSize(bytes, blob.size);
-        } catch (e) {
-          throw Error("Страница " + number + ". " + (e as Error).message);
+        if (exceeded) continue;
+        const pdf = Pdf.write(pages);
+        lastSize = pdf.size;
+        if (target !== null && pdf.size > target) continue;
+        if (!valid()) return;
+        output = { blob: pdf, url: URL.createObjectURL(pdf), copies };
+        save.href = output.url;
+        const summary =
+          label(pages.length) +
+          (pages.length < rows.length ? " из " + rows.length + " фото" : "") +
+          " · " +
+          pdf.size.toLocaleString("ru-RU") +
+          " байт";
+        $("#size").textContent = summary;
+        $("#size").dataset.bytes = String(pdf.size);
+        if (target !== null) {
+          $("#limit-result").textContent = "Лимит соблюдён · до " + target.toLocaleString("ru-RU") + " байт. " +
+            (attempt ? "Качество JPEG снижено." : "Обычное качество сохранено.");
+          $("#limit-result").hidden = $("#readability").hidden = $("#review").hidden = false;
         }
-        copies.set(row, blob);
-        $("#progress").value = pages.length;
+        const warning = compatibilityWarning(pdf.size);
+        $("#compatibility").textContent = warning;
+        $("#compatibility").hidden = !warning;
+        $("#result").hidden = false;
+        announce("Документ готов. " + summary + ". " + $("#limit-result").textContent + " " + warning);
+        return;
       }
-      const pdf = Pdf.write(pages);
-      output = { blob: pdf, url: URL.createObjectURL(pdf), copies };
-      save.href = output.url;
-      const summary =
-        label(pages.length) +
-        (pages.length < rows.length ? " из " + rows.length + " фото" : "") +
-        " · " +
-        pdf.size.toLocaleString("ru-RU") +
-        " байт";
-      $("#size").textContent = summary;
-      $("#size").dataset.bytes = String(pdf.size);
-      $("#result").hidden = false;
-      announce("Документ готов. " + summary);
+      if (valid()) problem("Не удалось уложиться в лимит при выбранной нижней границе качества JPEG. " +
+        (lastSize === undefined ? "Превышено ограничение объёма изображений 64 МиБ. " :
+          "Последняя попытка: " + lastSize.toLocaleString("ru-RU") + " байт. ") +
+        "Увеличьте лимит или очистите поле и соберите PDF снова. Список сохранён.");
     } catch (e) {
-      problem((e as Error).message || "Не удалось собрать PDF. Выберите меньше фото.");
+      if (valid()) problem((e as Error).message || "Не удалось собрать PDF. Выберите меньше фото.");
     } finally {
       finish(job);
-      if (!job.cancelled && output) save.focus({ preventScroll: true });
+      if (!job.cancelled && output) (target === null ? save : $("#review")).focus({ preventScroll: true });
     }
   }
   refresh();
@@ -460,6 +510,10 @@ export function createPdf() {
     () => output?.copies,
     () => life.signal,
   );
+  $("#review").onclick = () => {
+    const first = output?.copies.keys().next().value;
+    if (first) openPreview(first);
+  };
   let pending: Row[] = [];
   const acceptFiles: Receiver = async (input, signal) => {
     if (input.to !== "photo-pdf") return "invalid";
@@ -527,6 +581,7 @@ export function createPdf() {
       output.url = "";
     }
     root.remove();
+    refreshShare();
   }
   return {
     activate,

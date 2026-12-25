@@ -1,0 +1,104 @@
+.requirements-tool { width: min(1180px, calc(100% - 24px)); margin: 16px auto 24px; }
+.requirements-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.requirements-heading h1 { font-size: clamp(24px, 4vw, 36px); margin: 0 0 3px; }
+.requirements-heading p { color: var(--sub); margin: 0; font-size: 13px; }
+.requirements-heading #drop { text-align: right; min-width: 0; }
+.requirements-heading #drop.over { outline: 2px dashed var(--blue); }
+.photo-select-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-bottom: 4px; }
+.requirements-heading #replacement-error { margin-block: 4px; max-width: 460px; }
+
+.requirements-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 14px; }
+.requirements-card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; min-width: 0; overflow-wrap: anywhere; }
+.requirements-card h2 { font-size: 20px; margin: 0 0 10px; }
+.requirements-card h3 { font-size: 16px; margin: 10px 0 6px; }
+.requirements-card p { color: var(--sub); }
+.requirements-tool :is(input:not([type=radio]), select, button, a, textarea) { font: inherit; color: var(--ink); min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); padding: 8px 12px; max-width: 100%; }
+.requirements-tool :is(button, a) { cursor: pointer; font-weight: 750; }
+.requirements-tool :is(button, a).primary { display: inline-flex; background: var(--blue); color: light-dark(white, #142241); text-decoration: none; align-items: center; justify-content: center; }
+.requirements-tool button:disabled { opacity: .5; cursor: default; }
+.requirements-tool :is(input:not([type=radio]), select) { display: block; width: 100%; margin-top: 4px; }
+.requirements-tool label { display: block; font-weight: 700; }
+.requirements-tool .radio { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.requirements-tool .radio input[type=checkbox] { width: 20px; min-height: 20px; margin: 0; padding: 0; flex: 0 0 20px; }
+.requirements-card details { border: 1px solid var(--line); border-radius: 12px; padding: 0 10px; }
+.requirements-card details[open] { padding-bottom: 12px; }
+.requirements-card details > :not(summary) { margin-top: 10px; }
+.requirements-card summary { font-weight: 750; cursor: pointer; min-height: 44px; padding-block: 10px; }
+.requirements-card fieldset { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 10px; }
+
+.requirements-command { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; gap: 16px; margin: 0 0 14px; padding: 12px 16px; }
+.requirements-entry .entry-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 7px; margin-top: 5px; }
+.requirements-entry textarea { display: block; width: 100%; min-width: 0; margin: 0; resize: vertical; }
+.requirements-entry :is(#entry-help, #parse-status) { margin: 5px 0 0; font-size: 13px; }
+.requirements-entry #entry-help:has(+ #parse-status:not([hidden])) { display: none; }
+.preset-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.preset-heading #as-source { background: transparent; color: var(--blue); border: 0; font-size: 13px; padding-inline: 5px; }
+.requirements-presets .preset-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.requirements-presets .preset-actions button { padding-inline: 9px; font-size: 13px; }
+.requirements-templates { margin-top: 8px; }
+.requirements-templates .template-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.requirements-plan { margin-bottom: 12px; }
+.requirements-plan h2 { margin-bottom: 8px; }
+.requirements-plan table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: left; font-size: 14px; }
+.requirements-plan thead th { font-size: 12px; color: var(--sub); font-weight: 500; padding-bottom: 5px; }
+.requirements-plan :is(th, td) { padding-inline-end: 6px; overflow-wrap: anywhere; }
+.requirements-plan th:first-child { width: 76px; }
+.requirements-plan tbody tr { border-top: 1px solid var(--line); }
+.requirements-plan tbody tr:last-child { border-bottom: 1px solid var(--line); }
+.requirements-plan tbody :is(th, td) { padding-block: 10px; }
+.requirements-plan tbody th { color: var(--sub); font-weight: 500; }
+.requirements-plan td:last-child { color: var(--ink); font-weight: 750; }
+.requirements-plan p { margin: 6px 0 0; font-size: 13px; }
+.requirements-settings #manual-settings { margin-bottom: 10px; }
+.requirements-settings #options legend { font-weight: 750; margin-bottom: 8px; }
+.requirements-settings .file-parameters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.requirements-settings .frame-options { display: grid; gap: 2px; }
+.requirements-settings #options p { margin: 0; font-size: 13px; }
+.requirements-card .requirements-matte, .requirements-card .requirements-conflict { border: 1px solid light-dark(#c88a37, #cba361); background: light-dark(#fff9eb, #352b20); border-radius: 12px; padding: 12px; margin-block: 10px; }
+.requirements-matte p, .requirements-conflict p { margin: 0 0 8px; }
+.requirements-conflict h3 { margin: 0 0 6px; }
+.requirements-conflict #excess { font-weight: 750; color: light-dark(#854a14, #ffdb9d); }
+.requirements-conflict .conflict-actions { display: grid; gap: 5px; }
+.requirements-card :is(#apply, #save) { width: 100%; }
+.requirements-card #cancel { margin-top: 6px; }
+
+.preview-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.preview-head h2, .preview-head #name { margin: 0; }
+.preview-head #name { font-weight: 750; color: var(--ink); font-size: 14px; overflow-wrap: anywhere; min-width: 0; }
+.requirements-preview #status { font-size: 14px; margin: 6px 0 8px; }
+.requirements-preview #draft-title { margin: 6px 0; }
+.requirements-preview :is(#preview, #draft) { display: block; width: auto; max-width: 100%; max-height: 340px; object-fit: contain; background: var(--paper); border-radius: 12px; margin: auto; }
+.requirements-preview #checks { margin: 5px 0 8px; padding-left: 20px; font-size: 13px; }
+.requirements-preview #checks li { margin-block: 3px; }
+.requirements-preview .check-note { font-size: 13px; margin: 6px 0 0; }
+.requirements-tool :is(#error, #replacement-error) { color: light-dark(#a32323, #ffb1b1); }
+.requirements-preview #source-image { display: block; width: auto; height: auto; max-width: 100%; max-height: 340px; border-radius: 0; }
+.requirements-preview .crop-stage { position: relative; width: fit-content; max-width: 100%; margin: 8px auto; overflow: hidden; touch-action: none; user-select: none; }
+.requirements-preview #crop-area { position: absolute; min-height: 0; padding: 0; border: 2px solid white; border-radius: 0; background: transparent; box-shadow: 0 0 0 1px #111, 0 0 0 999px #0007; cursor: grab; touch-action: none; }
+.requirements-preview #crop-area:active { cursor: grabbing; }
+.requirements-preview #crop-area:focus-visible { outline: 3px solid #ed8627; outline-offset: -5px; }
+.requirements-preview #crop-help { font-size: 13px; margin: 6px 0; }
+.requirements-empty { text-align: center; padding: 12px; }
+.requirements-empty p { max-width: 35ch; margin: 8px auto; }
+.requirements-empty #requirements-fox { width: min(160px, 100%); aspect-ratio: 1; margin: auto; border-radius: 24%; background: #e5e9ff url(../../assets/poses-kind.webp) 0 100% / 200% 200%; }
+
+@media (max-width: 700px) {
+  .requirements-tool { margin-block: 12px; }
+  .requirements-heading { display: grid; gap: 7px; margin-bottom: 10px; }
+  .requirements-heading #drop { text-align: left; }
+  .photo-select-actions { justify-content: flex-start; }
+  .requirements-grid, .requirements-command { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .requirements-card { padding: 12px; }
+  .requirements-command { margin-bottom: 10px; }
+  .requirements-presets .preset-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .requirements-presets .preset-actions button { padding-inline: 4px; font-size: 12px; }
+  .requirements-preview :is(#preview, #draft) { max-height: 200px; }
+  .requirements-preview #checks { font-size: 12px; }
+  .requirements-preview .check-note { font-size: 12px; }
+}
+@media (max-width: 390px) {
+  .requirements-plan table { font-size: 12px; }
+  .requirements-plan th:first-child { width: 64px; }
+  .requirements-plan thead th { font-size: 11px; }
+}

@@ -1,4 +1,5 @@
 .pdf-tool {
+  #result #share { width: 100%; margin-top: 8px; }
   & {
     padding-bottom: 32px;
   }
@@ -38,6 +39,39 @@
   #note {
     margin: 8px 0;
   }
+  #pdf-limit-options {
+    margin: 14px 0 0;
+    min-width: 0;
+  }
+  #pdf-limit-options legend {
+    font-weight: 720;
+    margin-bottom: 8px;
+  }
+  .limit-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin: 6px 0;
+  }
+  .limit-fields input {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0 10px;
+    background: var(--card);
+    color: var(--ink);
+  }
+  .limit-fields select { margin: 0; width: auto; }
+  #limit-help, #limit-error, #limit-result, #readability {
+    font-size: 13px;
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+  }
+  #limit-error {
+    color: light-dark(#8a410c, #ffc189);
+  }
+  #review { width: 100%; margin-top: 6px; }
   .limits {
     border-top: 1px solid var(--line);
     margin: 16px 0;

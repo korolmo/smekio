@@ -17,6 +17,7 @@ async function pixels(page: Page, bytes: Buffer) {
 
 test("из мастерской — ширина 1200, весь кадр 2400 × 1600 в скачанном PNG", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("region", { name: "Фото", exact: true }).getByRole("button", { name: "Ещё действия · 5" }).click();
   const link = page.getByRole("link", { name: "Изменить размер и формат", exact: true });
   await expect(link).toBeVisible();
   await link.click();
@@ -210,7 +211,7 @@ test("ошибка замены и возврат сохраняют копию,
   await expect(page.locator("#error")).toBeVisible();
   const url = await page.locator("#save").getAttribute("href");
   await page.locator("header a").first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Что хотите сделать?");
   const released = (u: string) => page.evaluate(src => fetch(src).then(() => false, () => true), u);
   expect(await released(url!)).toBe(true);
   await page.goBack();

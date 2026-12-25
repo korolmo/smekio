@@ -19,8 +19,8 @@ test("только проверенные идентификаторы и нас
   }
 });
 
-test("все восемь ID восстанавливаются, каталог и неизвестные значения отбрасываются", () => {
-  const expected = ["measure", "compress", "photo-pdf", "resize", "hide", "scanner", "pdf-merge", "pdf-split"];
+test("все тринадцать ID восстанавливаются, каталог и неизвестные значения отбрасываются", () => {
+  const expected = ["measure", "compress", "photo-pdf", "resize", "hide", "scanner", "pdf-merge", "pdf-split", "pdf-compress", "requirements", "ocr", "remove-bg", "products"];
   const raw = [...expected, "tools", "toString", "__proto__", null, 2, "measure"];
   const p = preferences({ getItem: () => JSON.stringify({ favorites: raw, recent: raw }), setItem() {} });
   expect(p.value.favorites).toEqual(expected);

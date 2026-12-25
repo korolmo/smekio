@@ -1,4 +1,5 @@
 import { test, expect } from "./browser";
+import { download, picture } from "./files";
 
 test("бытовые запросы ведут к нужной задаче и её примеру", async ({ page }) => {
   await page.goto("/#/tools");
@@ -17,6 +18,13 @@ test("бытовые запросы ведут к нужной задаче и �
     ["объединить два пдф в один", "pdf-merge"],
     ["извлечь страницу из pdf", "pdf-split"],
     ["разбить пдф на страницы", "pdf-split"],
+    ["уменьшить вес pdf", "pdf-compress"],
+    ["сжать pdf до 2 мб", "pdf-compress"],
+    ["распознать текст с фото", "ocr"],
+    ["удалить фон с фото", "remove-bg"],
+    ["прозрачный фон", "remove-bg"],
+    ["вырезать объект", "remove-bg"],
+    ["фото товаров", "products"],
     ["скрыть номер машины на фото", "hide"],
     ["фото в один файл", "photo-pdf"],
     ["перевести jpeg в png", "resize"],
@@ -34,6 +42,7 @@ test("бытовые запросы ведут к нужной задаче и �
 
 test("недавние идут от последнего открытия и на экране, и с клавиатуры", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Все 13 инструментов" }).click();
   for (const name of ["Сжать фото", "Разделить PDF"]) {
     await page.getByRole("link", { name, exact: true }).press("Enter");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
@@ -52,6 +61,7 @@ test("недавние идут от последнего открытия и н
 
 test("удаление избранного переводит фокус на оставшуюся звезду или на сброс", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Все 13 инструментов" }).click();
   const first = page.getByRole("button", { name: "В избранное — Сжать фото" });
   const last = page.getByRole("button", { name: "В избранное — Сканер" });
   await first.press("Space");
@@ -65,18 +75,21 @@ test("удаление избранного переводит фокус на �
   await expect(reset).toBeFocused();
   await reset.press("Enter");
   await expect(page.getByRole("searchbox")).toBeFocused();
-  await expect(page.getByRole("article")).toHaveCount(8);
+  await expect(page.getByRole("article")).toHaveCount(13);
 });
 
 test("выдача сообщает о совпадениях, скрывает чужой пример и сохраняет фокус", async ({ page }) => {
   await page.goto("/");
   const search = page.getByRole("searchbox");
+  await page.getByRole("button", { name: "Все 13 инструментов" }).click();
   await page.getByRole("button", { name: "Документы" }).press("Enter");
   await search.fill("pdf");
-  await expect(page.getByRole("status")).toContainText("4");
+  await expect(page.getByRole("status")).toContainText("6");
   await search.fill("склеить");
   await expect(page.getByRole("status")).toContainText("Объединить PDF");
   await search.fill("сжать pdf");
+  await expect(page.getByRole("status")).toContainText("Сжать PDF");
+  await search.fill("сжать pdf до 200 или 300 КБ");
   await expect(page.getByRole("status")).toContainText("Ничего не найдено");
   await expect(page.getByRole("region", { name: "Пример работы" })).toHaveCount(0);
   await expect(search).toBeFocused();
@@ -101,7 +114,8 @@ test("на 320 px без лисёнка все примеры различимы
   await page.keyboard.press("Escape");
   await expect(settings).toBeFocused();
   await expect(fox).toBeHidden();
-  await expect(page.getByRole("article")).toHaveCount(8);
+  await page.getByRole("button", { name: "Все 13 инструментов" }).click();
+  await expect(page.getByRole("article")).toHaveCount(13);
   let previousResult = "";
   for (const card of await page.getByRole("article").all()) {
     const link = card.getByRole("link");
@@ -124,4 +138,68 @@ test("на 320 px без лисёнка все примеры различимы
     await expect(demo).toBeFocused();
     await expect(demo).toBeInViewport({ ratio: 1 });
   }
+});
+
+test("лимит 300 КБ из поиска применяется к скачанному JPG", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("searchbox").fill("сжать фото до 300 КБ");
+  await expect(page.getByRole("article").getByRole("link")).toContainText("300 КБ");
+  await page.getByRole("article").getByRole("link").click();
+  await expect(page).toHaveURL(/\/#\/compress$/);
+  await expect(page.locator("#custom")).toHaveValue("300");
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain("300");
+  const image = await picture(page, 480, 480, "red", "photo.jpg", "image/jpeg");
+  image.buffer = Buffer.concat([image.buffer, Buffer.alloc(450925 - image.buffer.length)]);
+  await page.locator("#file").setInputFiles(image);
+  await page.locator("#apply").click();
+  await expect(page.locator("#status")).toHaveText("Копия готова", { timeout: 20000 });
+  const bytes = await download(page, page.locator("#save"));
+  expect(bytes.length).toBeLessThanOrEqual(300000);
+  expect(bytes.readUInt16BE()).toBe(0xffd8);
+});
+
+test("пример передаёт лимит, а возврат и новый запрос сохраняют открытую работу", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("searchbox");
+  await search.fill("уменьшить вес фотографии до 0,3 МБ");
+  await page.getByRole("button", { name: "Пример — Сжать фото" }).click();
+  await page.locator("#own").click();
+  await expect(page.locator("#custom")).toHaveValue("300");
+  await page.locator("#file").setInputFiles(await picture(page));
+  await page.locator("#apply").click();
+  const bytes = await download(page, page.locator("#save"));
+  await page.getByRole("link", { name: "Все инструменты" }).click();
+  await expect(search).toHaveValue("уменьшить вес фотографии до 0,3 МБ");
+  await search.fill("сжать фото до 200 КБ");
+  await page.getByRole("article").getByRole("link").click();
+  await expect(page.locator("#custom")).toHaveValue("300");
+  await expect(page.locator("#notice")).toContainText("Запрос: до 200 КБ");
+  expect(await download(page, page.locator("#save"))).toEqual(bytes);
+  await page.goBack();
+  await page.goForward();
+  await expect(page.locator("#custom")).toHaveValue("300");
+});
+
+test("обычный вход сохраняет стандартный лимит, сложные требования получают объяснение", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("searchbox");
+  for (const [query, explanation] of [
+    ["JPG 800×600 до 300 КБ или 500 КБ", "Уточните одну задачу"],
+    ["сжать фото до 200 или 300 КБ", "Уточните одну задачу"],
+    ["сжать фото до 0,1 КБ", "Уточните одну задачу"],
+    ["сжать pdf до 2 или 3 мб", "Укажите одну задачу сжатия PDF"],
+    ["HEIC в JPG", "JPG, PNG и WebP"],
+    ["обрезать фото", "центральной обрезки"],
+    ["фото 3 на 4", "Уточните единицы размера"],
+  ]) {
+    await search.fill(query);
+    await expect(page.getByRole("article")).toHaveCount(0);
+    await expect(page.getByRole("status")).toContainText("Ничего не найдено");
+    await expect(page.getByRole("status")).toContainText(explanation);
+  }
+  await search.fill("закрыть паспортные данные");
+  await expect(page.getByRole("article").getByRole("link")).toHaveAttribute("href", "#/hide");
+  await search.fill("");
+  await page.getByRole("link", { name: "Сжать фото", exact: true }).click();
+  await expect(page.locator('[data-limit="500"]')).toHaveAttribute("aria-pressed", "true");
 });

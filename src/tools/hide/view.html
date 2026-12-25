@@ -57,7 +57,14 @@
       <div class="feedback" role="status"><div><b id="status"></b><p id="hint"></p></div></div>
       <button id="apply" class="main" disabled>Создать копию</button>
       <button id="cancel" class="soft" hidden>Отменить обработку</button>
-      <div id="result" hidden><a id="save" class="main" download="smekio.png">Скачать копию</a></div>
+      <div id="result" hidden>
+        <a id="save" class="main" download="smekio.png">Скачать копию</a>
+        <div class="row">
+          <button id="send-pdf" class="soft">Добавить в PDF</button>
+          <button id="share" class="soft" hidden>Поделиться</button>
+        </div>
+        <p id="share-status" role="status" aria-atomic="true"></p>
+      </div>
     </div>
     <p>В копии PNG чёрные полосы станут частью снимка. Оригинал останется без изменений.</p>
   </section>

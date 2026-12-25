@@ -58,7 +58,7 @@ export async function photo(file: File, valid: () => boolean, turns = 0, thumbna
   }
 }
 
-export async function encode(canvas: HTMLCanvasElement) {
+export async function encode(canvas: HTMLCanvasElement, quality = 0.92) {
   const blob = await new Promise<Blob | null>((resolve, reject) => {
     const timeout = setTimeout(
       () => reject(Error("Сохранение заняло слишком много времени. Повторите попытку.")),
@@ -70,7 +70,7 @@ export async function encode(canvas: HTMLCanvasElement) {
         resolve(value);
       },
       "image/jpeg",
-      0.92,
+      quality,
     );
   });
   if (

@@ -1,0 +1,65 @@
+<div class="intro">
+  <div class="photo-heading"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13V6a2 2 0 0 1 2-2h6M4 17v1a2 2 0 0 0 2 2h2m4 0h2m4 0a2 2 0 0 0 2-2m0-4v-2m-4-9 1.5 3.5L21 8l-3.5 1.5L16 13l-1.5-3.5L11 8l3.5-1.5L16 3ZM7 16l3-4 3 4"/></svg></span><h1>Убрать фон</h1></div>
+  <p class="secure">Фото остаётся на устройстве</p>
+</div>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+<section class="panel stage" aria-label="Фото">
+  <div id="drop">
+    <svg class="example-art" viewBox="0 0 216 122" aria-hidden="true">
+      <defs>
+        <pattern id="tiles-bg" patternUnits="userSpaceOnUse" width="18" height="18"><path fill="white" d="M0 0h18v18H0z"/><path fill="#dbe2f1" d="M0 0h9v9H0zM9 9h9v9H9z"/></pattern>
+        <radialGradient id="orange-bg" cx=".28" cy=".27" r=".74"><stop stop-color="#ffdc67"/><stop offset=".58" stop-color="#ffa51b"/><stop offset="1" stop-color="#ef5b13"/></radialGradient>
+      </defs>
+      <rect x="7" y="6" width="202" height="110" rx="18" fill="url(#tiles-bg)"/>
+      <path fill="#73cccf" d="M108 6v110H25a18 18 0 0 1-18-18V24A18 18 0 0 1 25 6z"/>
+      <path fill="#399da7" d="M108 78v38H25A18 18 0 0 1 7 98V86z"/>
+      <ellipse cx="108" cy="68" rx="40" ry="38" fill="url(#orange-bg)"/>
+      <path d="M86 46q-8 5-9 14" stroke="#fff1a7" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <path d="M108 32Q118 8 147 17Q135 40 108 32Z" fill="#227453"/>
+      <path d="m108 35-8-13" stroke="#534927" stroke-width="4" stroke-linecap="round"/>
+      <path stroke="white" stroke-width="3" d="M108 3v116"/>
+      <path fill="#384bc1" d="m171 32 4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+    </svg>
+    <h2>Оставьте главное в кадре</h2>
+    <p>Перетащите фото или вставьте из буфера.</p>
+    <button class="main" id="choose">Выбрать фото</button>
+    <p class="input-limits">JPG, PNG или WebP · до 16 Мп и 32 МиБ</p>
+  </div>
+  <div id="editor" hidden>
+    <div class="bg-head"><div><h2 id="filename"></h2><p id="dimensions"></p></div>
+      <div class="bg-files"><button class="soft" id="replace">Заменить</button><button class="soft" id="clear">Очистить</button></div>
+    </div>
+    <div class="bg-layout">
+      <div>
+        <div class="group" id="compare" role="group" aria-label="Сравнить фото" hidden>
+          <button id="original" aria-pressed="false">Оригинал</button><button id="processed" aria-pressed="true">Результат</button>
+        </div>
+        <div class="bg-frame"><canvas id="preview" role="img" aria-label="Исходное фото"></canvas></div>
+        <button id="brush" class="soft" aria-expanded="false" aria-controls="brush-controls" hidden>Подправить края</button>
+        <div id="brush-controls" hidden>
+          <div class="group" role="group" aria-label="Действие кисти">
+            <button id="erase" aria-pressed="true">Стереть</button>
+            <button id="restore" aria-pressed="false">Вернуть</button>
+          </div>
+          <label for="brush-size">Размер кисти <input type="range" id="brush-size" min="1" max="35" value="8"></label>
+          <button id="undo-brush" class="soft">Отменить штрих</button>
+          <p id="brush-help">Ведите по фото пальцем или мышью. С клавиатуры перемещайте кисть стрелками, пробелом применяйте штрих.</p>
+        </div>
+      </div>
+      <div class="bg-controls">
+        <fieldset><legend>Фон для PNG</legend>
+          <label><input type="radio" name="matte" id="transparent" checked><span class="checkers"></span>Прозрачный</label>
+          <label><input type="radio" name="matte" id="white"><span></span>Белый</label>
+        </fieldset>
+        <p id="hint">При первом запуске загрузится около 16 МБ для обработки на устройстве.</p>
+        <button class="main" id="apply">Убрать фон</button>
+        <button class="main" id="save" hidden>Скачать PNG</button>
+        <button class="soft" id="products" aria-describedby="products-hint" hidden>Создать карточку товара</button>
+        <p id="products-hint" hidden>Передадим прозрачный PNG в исходном размере с правками кисти, даже если выбран белый фон.</p>
+        <button class="soft" id="cancel" hidden>Отмена</button>
+      </div>
+    </div>
+  </div>
+  <p id="status" role="status"></p><p id="error" role="alert" hidden></p>
+</section>
+<p class="bg-tip">Лучше всего получается с одним крупным объектом. Перед скачиванием проверьте волосы и тонкие детали.</p>

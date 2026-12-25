@@ -11,7 +11,7 @@ for (const replace of [false, true]) test(replace
   await corner.press("Shift+ArrowRight");
   await expect(corner).toHaveAccessibleName(/10, 0/);
   await page.getByRole("link", {name: "Все инструменты"}).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Что хотите сделать?");
   await page.evaluate(() => {
     const decode = window.createImageBitmap.bind(window);
     window.createImageBitmap = (async (...args: Parameters<typeof createImageBitmap>) => {

@@ -2,8 +2,9 @@ import type { Screen } from "../../app/registry";
 import { bindInputs } from "../../app/inputs";
 import { prefs } from "../../app/preferences";
 import { execute } from "./client";
-import { checkSize, limits } from "./limits";
+import { checkSize, compatibilityWarning, limits } from "./limits";
 import { parseRanges } from "./ranges";
+import { installVisualPages } from "./visual";
 import template from "./view.html?raw";
 import "../../app/media.css";
 import "../../app/photo-workflow.css";
@@ -28,6 +29,8 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
   let life: AbortController | undefined, job: AbortController | undefined, output: Output | undefined;
   const warning = $("error");
   let status = "", problem = "";
+  let visualMode = false;
+  const visual = installVisualPages(root, () => { resetResult(); problem = ""; status = ""; updateControls(); });
   file.multiple = merge;
   root.querySelector("h1")!.textContent = merge ? "Объединить PDF" : "Разделить PDF";
   root.querySelector(".tool-icon path")!.setAttribute("d", merge
@@ -35,7 +38,7 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     : "M9 3h6v10H9Zm3 10v3m-7 5v-5h14v5M3 21h4m10 0h4");
   $("drop-title").textContent = merge ? "Добавьте два или больше PDF" : "Добавьте один PDF";
   $("settings-title").textContent = merge ? "Порядок объединения" : "Выбор страниц";
-  $("instructions").textContent = merge ? "Переместите документы вверх или вниз. Страницы каждого файла сохранят свой порядок." : "Введите номера страниц или диапазоны, которые хотите получить.";
+  $("instructions").textContent = merge ? "Переместите документы вверх или вниз. Страницы каждого файла сохранят свой порядок." : "Выберите страницы по номерам или миниатюрам.";
   $("split-options").hidden = merge;
   $("limits").textContent = merge ? "До 20 документов, 32 МиБ на файл, 64 МиБ вместе и 500 страниц. Результат до 96 МиБ." : "Один PDF до 32 МиБ и 500 страниц. Результат до 96 МиБ.";
   $("add").textContent = merge ? "Добавить PDF" : "Заменить PDF";
@@ -57,8 +60,19 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     return b;
   }
   function pending() { return rows.some(row => row.pages === undefined && !row.error); }
+  function focusVisual() {
+    if (!visualMode || !rows[0]?.pages) return;
+    const title = $("visual-title");
+    title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: "start" });
+  }
   function selection() {
     if (merge || !rows[0]?.pages) return;
+    if (visualMode) {
+      const pages = visual.selected().map(page => page.number);
+      if (!pages.length) throw Error("Выберите хотя бы одну страницу.");
+      return [pages];
+    }
     return parseRanges(ranges.value, rows[0].pages);
   }
   function updateControls() {
@@ -69,7 +83,7 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     }
     if (merge && total > limits.pages) issue = `Вместе можно объединить до ${limits.pages} страниц.`;
     const selected = groups?.flat().length ?? 0;
-    const resultCount = mode.value === "pages" ? selected : mode.value === "ranges" ? groups?.length : 1;
+    const resultCount = visualMode ? 1 : mode.value === "pages" ? selected : mode.value === "ranges" ? groups?.length : 1;
     $("mode-help").textContent = mode.value === "ranges" ? "Например, 1–3, 5 даст два PDF в ZIP."
       : mode.value === "pages" ? "Каждая выбранная страница будет отдельным PDF в ZIP."
       : "Все выбранные страницы попадут в один PDF.";
@@ -77,6 +91,10 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     ranges.setAttribute("aria-invalid", String(!!issue && !merge));
     ranges.disabled = busy || !rows[0]?.pages;
     mode.disabled = busy || !rows[0]?.pages;
+    $<HTMLButtonElement>("visual-mode").disabled = busy;
+    $<HTMLButtonElement>("number-mode").disabled = busy;
+    visual.setBusy(busy);
+    build.textContent = merge ? "Объединить PDF" : visualMode ? "Создать PDF из выбранных страниц" : "Разделить PDF";
     choose.disabled = busy;
     $<HTMLButtonElement>("add").disabled = busy;
     file.disabled = choose.disabled;
@@ -98,6 +116,9 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
       save.href = output.url;
       save.download = output.name;
       save.textContent = output.name.endsWith(".zip") ? "Скачать ZIP ↓" : "Скачать PDF ↓";
+      const advice = output.name.endsWith(".pdf") ? compatibilityWarning(output.blob.size) : "";
+      $("compatibility").textContent = advice;
+      $("compatibility").hidden = !advice;
     } else save.removeAttribute("href");
   }
   function render() {
@@ -106,6 +127,7 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     if (warning.previousElementSibling !== anchor) anchor.after(warning);
     $("list").hidden = !rows.length;
     $("drop").hidden = !!rows.length;
+    if (!merge) visual.setDocument(rows[0]?.pages ? rows[0].file : undefined, rows[0]?.pages);
     const list = $("documents");
     list.replaceChildren();
     rows.forEach((row, i) => {
@@ -171,7 +193,7 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
       }
       status = "Проверка завершена.";
     } finally {
-      if (job === active) { job = undefined; render(); }
+      if (job === active) { job = undefined; render(); focusVisual(); }
     }
   }
   function receive(files: File[]) {
@@ -193,17 +215,19 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
   }
   async function replace(file: File) {
     const active = job = new AbortController();
+    let replaced = false;
     problem = ""; status = `Проверяем ${file.name}…`; render();
     try {
       const pages = await execute({ kind: "inspect", files: [file] }, active.signal);
       if (job !== active) return;
       rows.splice(0, 1, { file, pages });
+      replaced = true;
       ranges.value = pages === 1 ? "1" : `1-${pages}`;
       resetResult(); status = "Документ заменён.";
     } catch (error) {
       if (job === active) { problem = message(error); status = "Прежний документ сохранён."; }
     } finally {
-      if (job === active) { job = undefined; render(); }
+      if (job === active) { job = undefined; render(); if (replaced) focusVisual(); }
     }
   }
   async function produce() {
@@ -217,6 +241,10 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
         const bytes = await execute({ kind: "merge", files }, active.signal);
         blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
         name = "smekio-merged.pdf";
+      } else if (visualMode) {
+        const bytes = await execute({ kind: "edit", files, pages: visual.selected() }, active.signal);
+        blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
+        name = "smekio-edited-pages.pdf";
       } else if (mode.value === "pdf") {
         const bytes = await execute({ kind: "extract", files, pages: pages! }, active.signal);
         blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" });
@@ -254,13 +282,28 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
   };
   build.onclick = () => void produce();
   ranges.oninput = mode.onchange = () => { resetResult(); problem = ""; status = ""; updateControls(); };
+  function changeMethod(value: boolean) {
+    if (job || merge) return;
+    if (value === visualMode) { if (value) focusVisual(); return; }
+    visualMode = value;
+    $("number-mode").setAttribute("aria-pressed", String(!value));
+    $("visual-mode").setAttribute("aria-pressed", String(value));
+    $("number-options").hidden = value;
+    $("visual-help").hidden = !value;
+    visual.setMode(value);
+    resetResult(); problem = ""; status = ""; updateControls();
+    if (value) focusVisual();
+  }
+  $("visual-mode").onclick = () => changeMethod(true);
+  $("number-mode").onclick = () => changeMethod(false);
+  $("visual-jump").onclick = () => build.focus();
   return {
     activate(host) {
       life?.abort(); life = new AbortController();
       host.replaceChildren(root);
-      bindInputs(root, receive, life.signal); render();
+      bindInputs(root, receive, life.signal); render(); visual.activate();
     },
-    suspend() { stop(true); life?.abort(); },
-    dispose() { stop(false); life?.abort(); resetResult(); rows.length = 0; },
+    suspend() { stop(true); visual.suspend(); life?.abort(); },
+    dispose() { stop(false); visual.suspend(); life?.abort(); resetResult(); rows.length = 0; visual.setDocument(); },
   };
 }

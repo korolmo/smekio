@@ -3,6 +3,7 @@ import { picture, download } from "./files";
 
 test("вход из документов, проверка углов и две страницы в скачанном PDF", async ({page}) => {
   await page.goto("/#/tools");
+  await page.getByRole("button", { name: "Все 13 инструментов" }).click();
   await page.getByRole("button", {name:"Документы", exact:true}).click();
   await page.getByRole("link",{name:"Сканер", exact:true}).click({timeout:4000});
   await expect(page.getByRole("heading",{name:"Сканер",exact:true})).toBeVisible();

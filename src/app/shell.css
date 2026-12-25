@@ -50,8 +50,44 @@ header a {
 #notice {
   padding: 12px;
 }
+.photo-task-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: min(1180px, calc(100% - 24px));
+  margin: 10px auto 0;
+}
+.photo-task-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+}
+.photo-task-nav a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--tint);
+  border-color: var(--blue);
+}
+.photo-task-nav .photo-task-short { display: none; }
+@media (max-width: 600px) {
+  .photo-task-nav a { font-size: 12px; padding-inline: 3px; }
+  .photo-task-nav a > span { display: none; }
+  .photo-task-nav a > .photo-task-short { display: inline; }
+}
+@media (max-width: 600px) and (max-height: 540px) {
+  .photo-task-nav { margin-block-start: 0; }
+}
 @media (max-width: 480px) {
-  body:has(#editor:not([hidden])) header {
+  body:has(form#editor:not([hidden])) header {
     display: none;
   }
 }

@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "vitest";
 import { PDFDocument, degrees, StandardFonts, PDFArray, PDFRawStream, decodePDFRawStream } from "pdf-lib";
-import { extractPdf, extractPdfGroups, inspectPdf, mergePdfs } from "../src/tools/document-pdf/operations";
+import { editPdf, extractPdf, extractPdfGroups, inspectPdf, mergePdfs } from "../src/tools/document-pdf/operations";
 
-import { checkPages, checkSize, limits } from "../src/tools/document-pdf/limits";
+import { checkPages, checkSize, compatibilityWarning, limits } from "../src/tools/document-pdf/limits";
 
 async function pdf(sizes: [number, number, number][]) {
   const doc = await PDFDocument.create();
@@ -54,6 +54,17 @@ test("separate PDF groups preserve order and can be reopened", async () => {
   await expect(extractPdfGroups(input, [[1], [4]])).rejects.toThrow(/страниц/);
 });
 
+test("visual page editing copies the original content and adds rotation modulo 360", async () => {
+  const input = await pdf([[200, 300, 90], [400, 500, 0], [600, 700, 270]]);
+  const result = await editPdf(input, [{ number: 3, turns: 2 }, { number: 1, turns: 3 }]);
+  expect(await geometry(result)).toEqual([[600, 700, 90], [200, 300, 0]]);
+  const content = await textOperators(input);
+  expect(await textOperators(result)).toEqual([content[2], content[0]]);
+  await expect(editPdf(input, [])).rejects.toThrow();
+  await expect(editPdf(input, [{ number: 4, turns: 0 }])).rejects.toThrow(/страниц/);
+  await expect(editPdf(input, [{ number: 1, turns: 4 }])).rejects.toThrow(/страниц/);
+});
+
 test("encrypted PDFs are refused in all operations", async () => {
   const encrypted = new Uint8Array(readFileSync(new URL("./fixtures/encrypted.pdf", import.meta.url)));
   const open = await pdf([[200, 300, 0]]);
@@ -63,6 +74,10 @@ test("encrypted PDFs are refused in all operations", async () => {
 });
 
 test("resource limits count files, bytes and pages independently", async () => {
+  expect(() => checkSize([{ size: limits.fileBytes - 1 }])).not.toThrow();
+  expect(compatibilityWarning(limits.fileBytes - 1)).toBe("");
+  expect(compatibilityWarning(limits.fileBytes)).toBe("");
+  expect(compatibilityWarning(limits.fileBytes + 1)).toContain("32 МиБ");
   expect(() => checkSize([{ size: limits.fileBytes }])).not.toThrow();
   expect(() => checkSize([{ size: limits.fileBytes + 1 }])).toThrow(/32 МиБ/);
   expect(() => checkSize(Array.from({ length: 3 }, () => ({ size: limits.fileBytes })))).toThrow(/64 МиБ/);

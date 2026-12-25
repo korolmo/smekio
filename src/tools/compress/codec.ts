@@ -1,4 +1,5 @@
 import { read, draw, encode } from "../../media/raster";
+import { drawFrame, initialFrame, type Frame } from "../requirements/frame";
 export type Source = Awaited<ReturnType<typeof Codec.read>>;
 export type Options = {
   kind: string;
@@ -9,6 +10,7 @@ export type Options = {
   scale: number;
   low: boolean;
   lossy: boolean;
+  dimensions?: { w: number; h: number; frame?: Frame };
 };
 export type Result = { blob: Blob; w: number; h: number; original?: boolean };
 // The preview always compares the exact downloadable Blob with the requested byte limit.
@@ -34,15 +36,31 @@ export const Codec = (() => {
     opt: Options,
     valid: () => boolean,
   ): Promise<Result> {
-    const { kind, limit, mode, quality, color, lossy, scale, low } = opt;
+    const { kind, limit, mode, quality, color, lossy, scale, low, dimensions } = opt;
     const same = src.kind === kind,
       original = { blob: src.file, w: src.w, h: src.h, original: true };
-    if (same && mode === "limit" && fits(src.file, limit)) return original;
-    const w = Math.max(1, Math.round(src.w * scale)),
-      h = Math.max(1, Math.round(src.h * scale));
+    const w = Math.max(1, Math.round((dimensions?.w ?? src.w) * scale)),
+      h = Math.max(1, Math.round((dimensions?.h ?? src.h) * scale));
+    const reframed = !!dimensions && (w !== src.w || h !== src.h ||
+      !!dimensions.frame && dimensions.frame.mode !== "crop");
+    const unchanged = same && !reframed && scale === 1;
+    if (unchanged && mode === "limit" && fits(src.file, limit)) return original;
     const flatten = kind === "jpeg" && src.alpha;
-    const canvas =
-      flatten || scale !== 1 || lossy ? draw(src.canvas, w, h, flatten ? color : null) : src.canvas;
+    let canvas = src.canvas;
+    if (reframed && dimensions?.frame) {
+      canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      try {
+        drawFrame(canvas, src.canvas, src, { w, h }, dimensions.frame ?? initialFrame(), false);
+        if (flatten) {
+          const frame = canvas;
+          canvas = draw(frame, w, h, color);
+          frame.width = frame.height = 0;
+        }
+      } catch (error) { canvas.width = canvas.height = 0; throw error; }
+    } else if (flatten || scale !== 1 || reframed || lossy) {
+      canvas = draw(src.canvas, w, h, flatten ? color : null);
+    }
     const attempt = async (q?: number) => {
       if (!valid()) throw Error("Отменено");
       const blob = await encode(canvas, "image/" + kind, q);
@@ -52,11 +70,11 @@ export const Codec = (() => {
       if (kind === "png") {
         if (lossy) reduceColors(canvas);
         const png = await attempt();
-        return same && scale === 1 && src.file.size <= png.blob.size ? original : png;
+        return unchanged && src.file.size <= png.blob.size ? original : png;
       }
       if (mode !== "limit") {
         const encoded = await attempt(mode === "auto" ? 0.82 : quality);
-        return same && mode === "auto" && src.file.size <= encoded.blob.size ? original : encoded;
+        return unchanged && mode === "auto" && src.file.size <= encoded.blob.size ? original : encoded;
       }
       let left = low ? 5 : 72,
         right = 97;
