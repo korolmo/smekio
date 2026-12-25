@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { checkZip32, unique } from "../src/tools/compress/zip";
+import { checkZip32, unique } from "../src/files/zip";
 test("ZIP32 учитывает каталог и длину имени", () => {
   expect(() => checkZip32(1, 0xffffffff - 22, 1)).toThrow();
   expect(() => checkZip32(65536, 0, 0)).toThrow();

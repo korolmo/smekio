@@ -88,7 +88,7 @@ for (const [id, title] of [
   });
 }
 test("состав сборки и граф импортов", async () => {
-  expect(readdirSync("dist").sort()).toEqual(["Manrope-OFL.txt", "assets", "index.html"]);
+  expect(readdirSync("dist").sort()).toEqual(["Manrope-OFL.txt", "PDF-LICENSES.txt", "assets", "index.html"]);
   for (const name of ["../index.html", ...assets.filter((f) => /\.(css|js)$/.test(f))]) {
     const body = readFileSync("dist/assets/" + name, "utf8");
     expect(body).not.toMatch(

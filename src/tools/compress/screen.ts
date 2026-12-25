@@ -2,7 +2,7 @@ import type { Receiver } from "../../app/transfer";
 import { send } from "../../app/shell";
 import { original, asFile, type ImageRef } from "../../app/session";
 import { summary, compressRow, compressedCopy, type Row } from "./batch";
-import { create as zip } from "./zip";
+import { create as zip } from "../../files/zip";
 import template from "./view.html?raw";
 import "../../app/media.css";
 import "./style.css";
