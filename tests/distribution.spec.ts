@@ -1,5 +1,5 @@
 import { test, expect } from "./browser";
-import { download, picture } from "./files";
+import { documentFile, download, picture } from "./files";
 import { readdirSync, readFileSync } from "node:fs";
 const assets = readdirSync("dist/assets");
 const allowed = new Set(["/", "/index.html", ...assets.map((x) => "/assets/" + x)]);
@@ -11,6 +11,8 @@ for (const [id, title] of [
   ["resize", "Изменить размер и формат"],
   ["hide", "Скрыть данные"],
   ["scanner", "Сканер"],
+  ["pdf-merge", "Объединить PDF"],
+  ["pdf-split", "Разделить PDF"],
 ]) {
   test("статический вход, reload, приватность " + id, async ({ page, context }, info) => {
     test.setTimeout(45000);
@@ -47,29 +49,39 @@ for (const [id, title] of [
     }
     await page.waitForLoadState("networkidle");
     requests.length = 0;
-    const file = await picture(page, 320, 200, "red", "PRIVATE_SOURCE.png");
-    file.buffer = Buffer.concat([file.buffer, Buffer.from("PRIVATE_TAG")]);
-    await page.locator("#file").setInputFiles(file);
-    if (id === "measure") {
-      await page.locator("#save").click();
-      expect((await download(page, page.locator("#download"))).readUInt16BE()).toBe(0xffd8);
-    } else if (id === "scanner") {
-      await page.locator("#rectify").click();
-      await expect(page.locator("#send-pdf")).toBeVisible();
-    } else if (id === "hide") {
-      const area = page.getByRole("application");
-      for (const key of ["Home", "Enter", "End", "Enter"]) await area.press(key);
-      await page.locator("#apply").click();
-      const png = await download(page, page.locator("#save"));
-      expect(png.includes(Buffer.from("PRIVATE"))).toBe(false);
-    } else if (id === "photo-pdf") {
+    const readyPdf = id === "pdf-merge" || id === "pdf-split";
+    if (readyPdf) {
+      const files = [await documentFile("PRIVATE_SOURCE.pdf", [200, 300])];
+      if (id === "pdf-merge") files.push(await documentFile("PRIVATE_SECOND.pdf", [400]));
+      await page.locator("#file").setInputFiles(files);
       await page.locator("#build").click();
       expect((await download(page, page.locator("#save"))).subarray(0, 4).toString()).toBe("%PDF");
     } else {
-      await page.locator("#apply").click();
-      expect((await download(page, page.locator("#save"))).equals(file.buffer)).toBe(true);
+      const file = await picture(page, 320, 200, "red", "PRIVATE_SOURCE.png");
+      file.buffer = Buffer.concat([file.buffer, Buffer.from("PRIVATE_TAG")]);
+      await page.locator("#file").setInputFiles(file);
+      if (id === "measure") {
+        await page.locator("#save").click();
+        expect((await download(page, page.locator("#download"))).readUInt16BE()).toBe(0xffd8);
+      } else if (id === "scanner") {
+        await page.locator("#rectify").click();
+        await expect(page.locator("#send-pdf")).toBeVisible();
+      } else if (id === "hide") {
+        const area = page.getByRole("application");
+        for (const key of ["Home", "Enter", "End", "Enter"]) await area.press(key);
+        await page.locator("#apply").click();
+        const png = await download(page, page.locator("#save"));
+        expect(png.includes(Buffer.from("PRIVATE"))).toBe(false);
+      } else if (id === "photo-pdf") {
+        await page.locator("#build").click();
+        expect((await download(page, page.locator("#save"))).subarray(0, 4).toString()).toBe("%PDF");
+      } else {
+        await page.locator("#apply").click();
+        expect((await download(page, page.locator("#save"))).equals(file.buffer)).toBe(true);
+      }
     }
-    expect(requests).toEqual([]);
+    if (readyPdf) expect(requests.every(path => /^\/assets\/worker-[\w-]+\.js$/.test(path))).toBe(true);
+    else expect(requests).toEqual([]);
     expect(blocked).toEqual([]);
     expect(page.url()).not.toContain("PRIVATE");
     const storage = await context.storageState({ indexedDB: true });

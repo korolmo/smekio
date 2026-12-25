@@ -7,6 +7,8 @@ export interface Screen {
   legacyOpen?(blob: Blob, name: string, signal: AbortSignal): Promise<void>;
 }
 const tools = {
+  "pdf-merge": async () => (await import("../tools/document-pdf/screen")).createDocumentPdf("merge"),
+  "pdf-split": async () => (await import("../tools/document-pdf/screen")).createDocumentPdf("split"),
   scanner: async () => (await import("../tools/scanner/screen")).createScanner(),
   hide: async () => (await import("../tools/hide/screen")).createHide(),
   resize: async () => (await import("../tools/resize/screen")).createResize(),

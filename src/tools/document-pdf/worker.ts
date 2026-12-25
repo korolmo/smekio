@@ -1,6 +1,7 @@
 import type { Request, Reply } from "./client";
 import { extractPdf, extractPdfGroups, inspectPdf, mergePdfs } from "./operations";
 import { checkSize } from "./limits";
+import { create } from "../../files/zip";
 
 const scope = self as unknown as {
   onmessage: (event: MessageEvent<Request>) => void;
@@ -13,7 +14,6 @@ scope.onmessage = async ({ data }) => {
     if (data.kind === "archive") {
       const files = await extractPdfGroups(bytes[0], data.groups);
       if (files.length !== data.names.length) throw Error("Проверьте имена файлов.");
-      const { create } = await import("../../files/zip");
       const value = await create(files.map((file, i) => ({
         blob: new Blob([file as Uint8Array<ArrayBuffer>], { type: "application/pdf" }),
         name: data.names[i],

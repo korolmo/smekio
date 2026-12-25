@@ -44,7 +44,7 @@ const cardsById = {
   "photo-pdf": {
     name: "Фото в PDF",
     sub: "Один документ",
-    terms: "пдф собрать объединить три снимка документы",
+    terms: "пдф собрать три снимка документы",
     color: "#ed5059",
     icon: "M6 3h8l5 5v13H6Zm8 0v6h5M9 13h7m-7 4h5",
     head: "Собрать фото в ",
@@ -114,6 +114,42 @@ const cardsById = {
     from: "Снимок",
     to: "Скан",
     pose: "показывает снимки",
+    pos: "100% 0",
+  },
+  "pdf-merge": {
+    name: "Объединить PDF",
+    sub: "Несколько файлов в один",
+    terms: "пдф pdf соединить объединение склеить готовые файлы",
+    color: "#bc4e6d",
+    icon: "M3 3h7v10H3Zm11 0h7v10h-7ZM5 16v2h14v-2m-7 2v3",
+    head: "Объединить ",
+    key: "два PDF",
+    about: "Договор и приложение нужно отправить одним файлом. Зададим порядок документов.",
+    start: "Объединить на примере",
+    end: "Готов документ на ",
+    value: "5 страниц",
+    info: "Две страницы договора и три страницы приложения собраны в одном PDF.",
+    from: "2 PDF",
+    to: "1 PDF",
+    pose: "собирает два документа",
+    pos: "100% 0",
+  },
+  "pdf-split": {
+    name: "Разделить PDF",
+    sub: "Страницы и диапазоны",
+    terms: "пдф pdf разделение извлечь вырезать отдельные страницы архив zip",
+    color: "#9556bc",
+    icon: "M9 3h6v10H9Zm3 10v3m-7 5v-5h14v5M3 21h4m10 0h4",
+    head: "Извлечь ",
+    key: "страницы 1–3, 5",
+    about: "Из пятистраничного документа нужны только четыре страницы. Выберем номера и диапазоны.",
+    start: "Разделить на примере",
+    end: "Выбрано ",
+    value: "4 страницы",
+    info: "Выбранные страницы можно сохранить одним PDF или отдельными файлами в ZIP.",
+    from: "5 страниц",
+    to: "4 страницы",
+    pose: "показывает документы",
     pos: "100% 0",
   },
 } satisfies Record<Id, {
@@ -243,7 +279,7 @@ export function createWorkshop() {
     const show: number[] = [];
     cards.forEach((card, i) => {
       const t = tasks[i];
-      const documentTool = t.id === "photo-pdf" || t.id === "scanner";
+      const documentTool = t.id === "photo-pdf" || t.id === "scanner" || t.id === "pdf-merge" || t.id === "pdf-split";
       const matches = [true, !documentTool, documentTool, recent.includes(i), fav.includes(i)][mode];
       const hay = [t.name, t.sub, t.terms, t.key].join(" ").toLowerCase();
       card.hidden = !matches || !words.every((w) => hay.includes(w));

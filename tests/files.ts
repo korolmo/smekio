@@ -26,3 +26,15 @@ export async function download(page: Page, button: Locator) {
   const [item] = await Promise.all([page.waitForEvent("download"), button.click()]);
   return readFile(await item.path());
 }
+
+import { PDFDocument, degrees, StandardFonts } from "pdf-lib";
+export async function documentFile(name: string, widths: number[]) {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (const width of widths) {
+    const page = doc.addPage([width, width + 100]);
+    page.setRotation(degrees(width === 300 ? 90 : 0));
+    page.drawText(`Page ${width}`, { font, x: 10, y: 30 });
+  }
+  return { name, mimeType: "application/pdf", buffer: Buffer.from(await doc.save()) };
+}
