@@ -45,7 +45,10 @@
 </svg>
 <div class="wrap">
   <div class="top">
-    <h1>Все инструменты</h1>
+    <div>
+      <h1>Все инструменты</h1>
+      <p class="local"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>Файлы остаются на вашем устройстве</p>
+    </div>
     <div class="categories" role="group" aria-label="Категории">
       <button aria-pressed="true">Все</button><button aria-pressed="false">Изображения</button
       ><button aria-pressed="false">Документы</button>
@@ -58,9 +61,12 @@
   </div>
   <section aria-label="Пример работы">
     <div class="copy">
-      <div class="kicker"><i>✦</i><span id="label">На примере</span></div>
+      <div class="demo-nav">
+        <div class="kicker"><i aria-hidden="true">✦</i><span id="label">На примере</span></div>
+        <button class="back-card"><span aria-hidden="true">↑</span> К карточке</button>
+      </div>
       <div aria-live="polite" aria-atomic="true">
-        <h2></h2>
+        <h2 tabindex="-1"></h2>
         <p></p>
       </div>
       <div class="actions">

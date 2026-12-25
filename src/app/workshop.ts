@@ -7,7 +7,7 @@ const cardsById = {
   compress: {
     name: "Сжать фото",
     sub: "Вес в КБ или МБ",
-    terms: "500 кб уменьшить вес лимит анкета сжатие",
+    terms: "500 кб уменьшить вес лимит анкета анкеты сжатие",
     color: "#385ae0",
     icon: "M3 3l7 7H4m6 0V4m11 17-7-7h6m-6 0v6",
     head: "Сжать фото до ",
@@ -137,7 +137,7 @@ const cardsById = {
   "pdf-split": {
     name: "Разделить PDF",
     sub: "Страницы и диапазоны",
-    terms: "пдф pdf разделение извлечь вырезать отдельные страницы архив zip",
+    terms: "пдф pdf разделение извлечь вытащить вырезать отдельные страницы архив zip",
     color: "#9556bc",
     icon: "M9 3h6v10H9Zm3 10v3m-7 5v-5h14v5M3 21h4m10 0h4",
     head: "Извлечь ",
@@ -173,6 +173,17 @@ const cardsById = {
 
 const names = Object.keys(cardsById).filter(isTool);
 const tasks = names.map((id) => ({ id, ...cardsById[id] }));
+// Число уточняет задачу, но не обязано совпадать с лимитом в демонстрации.
+function searchTerms(query: string) {
+  const words = query.toLowerCase()
+    .replace(/(^|\s)\d+(?:[.,]\d+)?\s*(кб|мб|kb|mb|px|пиксел(?:ей|я|ь|и))(?=$|[\s,!?])/g, "$1$2")
+    .split(/[\s,!?]+/)
+    .filter(Boolean)
+    .map(word => word === "kb" ? "кб" : word === "mb" ? "мб" : word.startsWith("пиксел") ? "px" : word);
+  const terms = words.filter(word => word !== "до" && word !== "для");
+  return terms.length ? terms : words;
+}
+
 export function createWorkshop() {
   const root = document.createElement("div");
   root.className = "workshop";
@@ -199,7 +210,6 @@ export function createWorkshop() {
   }
   function scene(i: number, finished = false) {
     const own = $("#own") as HTMLAnchorElement;
-    own.hidden = finished;
     own.href = "#/" + names[i];
     own.textContent = "Открыть инструмент →";
     active = i;
@@ -253,10 +263,14 @@ export function createWorkshop() {
       "</small>";
     const demo = document.createElement("button"),
       star = document.createElement("button");
-    demo.textContent = "Пример";
+    demo.setAttribute("aria-label", "Пример");
+    demo.title = "Пример — " + t.name;
+    demo.innerHTML =
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4Z"/></svg><span>Пример</span>';
     demo.className = "example";
     demo.onclick = () => {
       scene(i);
+      $("h2").focus({ preventScroll: true });
       panel.scrollIntoView({ block: "nearest" });
     };
     star.className = "star";
@@ -275,22 +289,19 @@ export function createWorkshop() {
   function filter() {
     const recent = prefs.value.recent.map((id) => names.indexOf(id)),
       fav = prefs.value.favorites.map((id) => names.indexOf(id));
-    const words = input.value.toLowerCase().trim().split(/\s+/);
+    const terms = searchTerms(input.value);
     const show: number[] = [];
     cards.forEach((card, i) => {
       const t = tasks[i];
       const documentTool = t.id === "photo-pdf" || t.id === "scanner" || t.id === "pdf-merge" || t.id === "pdf-split";
       const matches = [true, !documentTool, documentTool, recent.includes(i), fav.includes(i)][mode];
       const hay = [t.name, t.sub, t.terms, t.key].join(" ").toLowerCase();
-      card.hidden = !matches || !words.every((w) => hay.includes(w));
+      card.hidden = !matches || !terms.every((w) => hay.includes(w));
       card.style.order = String(mode === 3 ? recent.indexOf(i) : 0);
       card.lastElementChild!.setAttribute("aria-pressed", String(fav.includes(i)));
       if (!card.hidden) show.push(i);
     });
     if (mode === 3) show.sort((a, b) => recent.indexOf(a) - recent.indexOf(b));
-    cards.forEach((card, i) =>
-      card.classList.toggle("wide", show.length % 2 === 1 && show.at(-1) === i),
-    );
     modes.forEach((b, j) => b.setAttribute("aria-pressed", String(j === mode)));
     panel.hidden = !show.length;
     $("#empty").hidden = !!show.length;
@@ -302,20 +313,20 @@ export function createWorkshop() {
           : "Здесь появятся недавно открытые инструменты.";
     else if (!show.includes(active)) scene(show[0]);
   }
-  function category(i: number) {
-    mode = i;
+  modes.forEach((button, i) => {
+    button.onclick = () => {
+      mode = i === mode ? 0 : i;
+      filter();
+    };
+  });
+  input.oninput = filter;
+  $("#empty button").onclick = () => {
+    mode = 0;
     input.value = "";
     filter();
-  }
-  modes.forEach((b, i) => (b.onclick = () => category(i === mode ? 0 : i)));
-  input.oninput = () => {
-    mode = 0;
-    filter();
-  };
-  $("#empty button").onclick = () => {
-    category(0);
     input.focus();
   };
+  $(".back-card").onclick = () => cards[active].querySelector<HTMLButtonElement>(".example")!.focus();
   $(".action").onclick = () => scene(active, !done);
 
   function apply() {

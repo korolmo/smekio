@@ -35,7 +35,7 @@
     width: min(1180px, 93%);
     margin: auto;
   }
-  header {
+  > div:first-child {
     background: var(--card);
     border-bottom: 1px solid var(--line);
   }
@@ -61,7 +61,7 @@
     justify-content: space-between;
   }
   .bar {
-    min-height: 80px;
+    min-height: 72px;
     gap: 22px;
   }
   .brand {
@@ -147,7 +147,7 @@
     padding: 8px;
   }
   .top {
-    margin: 42px 0 24px;
+    margin: 26px 0 20px;
     flex-wrap: wrap;
   }
   h1,
@@ -163,12 +163,29 @@
     text-wrap: balance;
   }
   h1 {
-    font-size: clamp(34px, 3.55vw, 50px);
+    font-size: clamp(32px, 3.15vw, 44px);
+  }
+  .local {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--sub);
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .local svg {
+    width: 16px;
+    height: 16px;
   }
   .categories {
     gap: 4px;
+    background: var(--card);
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
   }
   .categories button {
+    min-width: 44px;
     border-radius: 30px;
     padding: 0 16px;
     color: var(--sub);
@@ -182,33 +199,58 @@
   }
   .tools {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
   }
   article {
     position: relative;
     display: grid;
+    min-width: 0;
   }
   .task {
     display: flex;
-    align-items: flex-start;
     flex-direction: column;
-    text-align: left;
+    align-items: flex-start;
     background: var(--card);
+    color: inherit;
+    text-decoration: none;
     border: 1px solid var(--line);
     border-radius: 22px;
-    padding: 18px;
-    transition:
-      box-shadow 0.2s,
-      background 0.2s;
+    padding: 16px 18px;
+    box-shadow: 0 3px 8px #11285905;
+    transition: box-shadow 0.2s, border-color 0.2s;
   }
   .task:hover {
     border-color: var(--blue);
+    box-shadow: 0 6px 16px #11285912;
   }
-  .task[aria-pressed="true"] {
+  article:has(.example[aria-pressed="true"]) .task {
+    background: linear-gradient(120deg, var(--tint), var(--card));
+    box-shadow: inset 0 0 0 1px var(--blue);
+    border-color: var(--blue);
+  }
+  .example {
+    position: absolute;
+    top: 10px;
+    right: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 44px;
+    padding: 0 8px;
+    color: var(--sub);
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: 14px;
+  }
+  .example svg {
+    width: 19px;
+    height: 19px;
+  }
+  .example[aria-pressed="true"], .example:hover {
+    color: var(--blue);
     background: var(--tint);
-    box-shadow: inset 0 0 0 2px var(--blue);
-    border-color: transparent;
   }
   .tile {
     display: grid;
@@ -242,17 +284,17 @@
     font-size: clamp(16px, 1.42vw, 19px);
     line-height: 1.16;
     letter-spacing: -0.042em;
-    margin: 19px 0 5px;
+    margin: 14px 0 4px;
+    overflow-wrap: anywhere;
   }
   .task small {
     font-size: 14px;
     color: var(--sub);
-    margin-top: auto;
   }
   .star {
     position: absolute;
-    right: 5px;
-    top: 6px;
+    right: 8px;
+    top: 10px;
     color: var(--sub);
     width: 44px;
     display: grid;
@@ -266,20 +308,34 @@
     fill: currentColor;
   }
   section {
-    margin-top: 24px;
+    margin-top: 20px;
     position: relative;
     isolation: isolate;
     overflow: hidden;
     border-radius: 32px;
-    background: linear-gradient(110deg, #e1e7ff, #e6eaff 66%);
+    background: linear-gradient(112deg, #eef1ff, #e5e9ff 60%, #e3e8ff);
     color: #142241;
     display: grid;
     grid-template-columns: 54% 46%;
     align-items: center;
   }
   .copy {
-    padding: 40px 0 42px 8%;
+    padding: 24px 0 30px 7%;
     z-index: 1;
+  }
+  .demo-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 22px;
+  }
+  .back-card {
+    font-size: 14px;
+    color: #394866;
+    font-weight: 700;
+  }
+  .back-card:hover {
+    text-decoration: underline;
   }
   .kicker {
     font-size: 13px;
@@ -294,8 +350,8 @@
     line-height: 1;
   }
   h2 {
-    font-size: clamp(35px, 3.45vw, 50px);
-    margin: 14px 0 16px;
+    font-size: clamp(32px, 3.1vw, 44px);
+    margin: 6px 0 12px;
   }
   em {
     font-style: normal;
@@ -327,6 +383,13 @@
   }
   .actions .action {
     margin: 0;
+    background: transparent;
+    color: #283bb4;
+    padding: 8px 0;
+    gap: 6px;
+  }
+  .actions .action:hover {
+    text-decoration: underline;
   }
   #own {
     display: flex;
@@ -342,21 +405,8 @@
   #own:hover {
     background: #192d9d;
   }
-  #own:not([hidden]) + .action {
-    background: transparent;
-    color: #283bb4;
-    padding: 8px 0;
-    gap: 6px;
-  }
-  #own:not([hidden]) + .action svg {
-    color: inherit;
-  }
-  .action:hover,
   #empty button:hover {
     background: #192d9d;
-  }
-  .action svg {
-    color: #ccfa69;
   }
   .done .action svg {
     transform: rotate(180deg);
@@ -366,10 +416,10 @@
     display: grid;
     align-content: center;
     justify-items: center;
-    min-height: 378px;
+    min-height: 320px;
   }
   .fox {
-    width: min(74%, 345px);
+    width: min(74%, 304px);
     aspect-ratio: 1;
     background: url(../assets/poses-kind.png) 0 0/200% 200% no-repeat;
     z-index: 1;
@@ -451,6 +501,16 @@
     text-align: center;
   }
   @media (max-width: 1030px) {
+    .example span {
+      display: none;
+    }
+    .example {
+      padding: 0;
+      right: 46px;
+    }
+    .star {
+      right: 2px;
+    }
     nav span {
       display: none;
     }
@@ -482,7 +542,19 @@
       padding: 30px 0 30px 7%;
     }
   }
-  @media (max-width: 800px) {
+  @media (max-width: 900px) {
+    .task b {
+      font-size: 15px;
+    }
+    .tile {
+      width: 36px;
+      height: 36px;
+    }
+    .categories button {
+      padding: 0 10px;
+    }
+  }
+  @media (max-width: 740px) {
     .wrap {
       width: min(600px, calc(100% - 32px));
     }
@@ -515,11 +587,14 @@
       padding: 0;
     }
     .top {
-      margin: 23px 0 14px;
-      gap: 12px;
+      margin: 18px 0 14px;
+      gap: 10px;
     }
     h1 {
       font-size: clamp(26px, 7.9vw, 36px);
+    }
+    .local {
+      font-size: 13px;
     }
     .categories {
       font-size: 13px;
@@ -552,28 +627,14 @@
       width: 22px;
       height: 22px;
     }
+    .example, .star {
+      top: 5px;
+    }
     .star {
       right: 2px;
-      top: 2px;
     }
     .star svg {
       width: 18px;
-    }
-    article.wide {
-      grid-column: 1/-1;
-    }
-    article.wide .task {
-      display: grid;
-      grid-template-columns: 39px 1fr;
-      gap: 0 12px;
-      padding-right: 44px;
-      align-items: center;
-    }
-    article.wide .tile {
-      grid-row: span 2;
-    }
-    article.wide b {
-      margin-top: 0;
     }
     section {
       grid-template-columns: 1fr;
@@ -581,7 +642,7 @@
       margin-top: 16px;
     }
     .copy {
-      padding: 22px 22px 0;
+      padding: 14px 22px 0;
     }
     .kicker {
       font-size: 11px;
@@ -592,6 +653,13 @@
     h2 {
       font-size: clamp(26px, 6.9vw, 34px);
       margin: 10px 0;
+    }
+    .demo-nav {
+      justify-content: space-between;
+      gap: 0 6px;
+    }
+    .back-card {
+      font-size: 13px;
     }
     .action {
       margin-top: 17px;
@@ -641,7 +709,7 @@
       padding: 0 8px;
     }
     .copy {
-      padding: 19px 16px 0;
+      padding: 12px 16px 0;
     }
     .action {
       padding: 11px 14px;
@@ -657,67 +725,10 @@
     }
   }
 
-  article {
-    grid-template-rows: 1fr auto;
-    gap: 4px;
-  }
-  .task {
-    color: inherit;
-    text-decoration: none;
-  }
-  .example {
-    font-weight: 750;
-    color: var(--blue);
-  }
   select {
     min-height: 44px;
   }
   .bar {
     flex-wrap: wrap;
-  }
-  .task b {
-    overflow-wrap: anywhere;
-  }
-  @media (max-width: 800px) {
-    article.wide .task {
-      grid-template-columns: 39px minmax(0, 1fr);
-    }
-  }
-}
-.workshop .categories button {
-  min-width: 44px;
-}
-
-.workshop .bar {
-  background: var(--card);
-}
-.workshop > div:first-child {
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
-}
-.workshop .task {
-  justify-content: flex-start;
-}
-.workshop .task small {
-  margin-top: 0;
-}
-.workshop article:has(.example[aria-pressed="true"]) .task {
-  background: var(--tint);
-  box-shadow: inset 0 0 0 2px var(--blue);
-  border-color: transparent;
-}
-.workshop .example[aria-pressed="true"] {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.workshop .task small + small {
-  font-size: 12px;
-  font-weight: 750;
-  color: var(--sub);
-  padding-top: 4px;
-}
-@media (max-width: 800px) {
-  .workshop article.wide .task small {
-    grid-column: 2;
   }
 }

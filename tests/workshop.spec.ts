@@ -91,3 +91,74 @@ test("готовые PDF находятся в Документах по име�
   await page.locator(".action").click();
   await expect(page.locator("h2")).toContainText("4 страницы");
 });
+
+test("поиск понимает фразы и сохраняет выбранную категорию", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("searchbox");
+  const results = page.locator("article:visible a");
+  for (const [q, id] of [
+    ["Сжать до 500 КБ", "compress"], ["500кб", "compress"], ["для анкеты", "compress"],
+    ["Склеить ПДФ", "pdf-merge"], ["вытащить страницы", "pdf-split"],
+    ["замазать номер", "hide"], ["1200px", "resize"],
+    ["Сжать фото до 1,5 МБ", "compress"], ["250KB", "compress"], ["2048 пикселей", "resize"],
+  ]) {
+    await search.fill(q);
+    await expect(results, q).toHaveAttribute("href", "#/" + id);
+  }
+  await search.clear();
+  const documents = page.getByRole("button", { name: "Документы", exact: true });
+  await documents.click();
+  await search.fill("500 кб");
+  await expect(results).toHaveCount(0);
+  await expect(documents).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Показать все инструменты" }).click();
+  await expect(results).toHaveCount(8);
+  await expect(search).toBeFocused();
+});
+
+test("из примера можно вернуться к карточке или открыть инструмент с клавиатуры", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Документы", exact: true }).click();
+  const demo = page.getByRole("article", { name: "Разделить PDF" }).getByRole("button", { name: "Пример" });
+  await demo.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 2 })).toBeFocused();
+  await page.getByRole("button", { name: "К карточке" }).press("Enter");
+  await expect(demo).toBeFocused();
+  await expect(page.locator("article:visible")).toHaveCount(4);
+  await demo.press("Enter");
+  await page.locator(".action").press("Enter");
+  await expect(page.locator("#label")).toHaveText("Результат примера");
+  await expect(page.locator("#own")).toBeVisible();
+  await page.locator("#own").press("Enter");
+  await expect(page).toHaveURL(/#\/pdf-split$/);
+  await expect(page.locator("#choose")).toBeVisible();
+});
+
+test("восемь карточек укладываются в сетку, кнопки доступны в обеих темах", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("article")).toHaveCount(8);
+  for (const width of [1440, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ colorScheme: width === 768 || width === 390 ? "dark" : "light", reducedMotion: "reduce" });
+    await page.evaluate(() => document.fonts.ready);
+    const layout = await page.evaluate(() => {
+      const cards = [...document.querySelectorAll("article")];
+      return {
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        tops: cards.map(c => Math.round(c.getBoundingClientRect().top)),
+        actionBottom: document.querySelector("#own")!.getBoundingClientRect().bottom,
+        reachable: cards.every(c => [...c.querySelectorAll("button, a")].every(el => {
+          const r = el.getBoundingClientRect();
+          return r.width >= 44 && r.height >= 44 &&
+            el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        })),
+      };
+    });
+    expect(layout.overflow, String(width)).toBe(false);
+    expect(new Set(layout.tops).size).toBe(width >= 768 ? 2 : 4);
+    if (width === 1440) expect(layout.actionBottom).toBeLessThanOrEqual(900);
+    if (width === 390) expect(layout.tops[7]).toBeLessThan(823);
+    expect(layout.reachable, String(width)).toBe(true);
+  }
+});
