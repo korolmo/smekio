@@ -1,5 +1,4 @@
 import { capture } from "../../camera";
-import { inspectImage } from "../../media/inspect";
 import { draw, encode, render } from "../../media/raster";
 import { MAX_BYTES, targetSize } from "../../photo";
 import { detect, frame, type Quad } from "./geometry";
@@ -25,11 +24,12 @@ export async function shoot(signal: AbortSignal, root: HTMLElement) {
 
 export async function openFrame(file: File, signal: AbortSignal) {
   if (file.size > MAX_BYTES) throw Error("Выберите снимок до 20 МиБ.");
-  const { w, h, kind } = await inspectImage(file);
-  signal.throwIfAborted();
-  const [width, height] = targetSize(w, h);
-  if (width < 2 || height < 2) throw Error("Кадр слишком узкий. Выберите другой снимок.");
-  const { canvas } = await render(file, () => !signal.aborted, { w: width, h: height });
+  const { canvas, kind } = await render(file, () => !signal.aborted, (w, h) => {
+    const [width, height] = targetSize(w, h);
+    if (width < 2 || height < 2) throw Error("Кадр слишком узкий. Выберите другой снимок.");
+    return { w: width, h: height };
+  });
+  const { width, height } = canvas;
   try {
     const ctx = canvas.getContext("2d")!;
     let alpha = false;

@@ -1,7 +1,7 @@
 import type { Receiver } from "../../app/transfer";
 import { send } from "../../app/shell";
-import { original, asFile, derive, type ImageRef } from "../../app/session";
-import { summary, compressRow, type Row } from "./batch";
+import { original, asFile, type ImageRef } from "../../app/session";
+import { summary, compressRow, compressedCopy, type Row } from "./batch";
 import { create as zip } from "./zip";
 import template from "./view.html?raw";
 import "../../app/media.css";
@@ -351,12 +351,7 @@ export function createCompression() {
     if (!src) return;
     result = {
       ...r,
-      ref: derive(
-        original(src.file),
-        r.blob,
-        src.file.name.replace(/\.[^.]*$/, "") + "-копия." + opt.kind,
-        "compressed",
-      ),
+      ref: compressedCopy(original(src.file), r.blob, opt.kind),
       kind: opt.kind,
       url: URL.createObjectURL(r.blob),
     };
@@ -364,8 +359,7 @@ export function createCompression() {
       orig = src.file.size;
     $("#copy").src = result.url;
     $("#save").href = result.url;
-    $("#save").download =
-      src.file.name.replace(/\.[^.]*$/, "") + "-копия." + (opt.kind === "jpeg" ? "jpg" : opt.kind);
+    $("#save").download = result.ref.name;
     text("#before", size(orig));
     text("#after", size(n));
     $("#after").dataset.bytes = String(n);
@@ -424,7 +418,7 @@ export function createCompression() {
     );
   }
   function shareFile() {
-    return new File([result!.blob], $("#save").download, { type: result!.blob.type });
+    return asFile(result!.ref);
   }
   let attempt: Options;
   async function run(opt: Options) {
@@ -593,7 +587,7 @@ export function createCompression() {
       preview.style.backgroundColor = row.matte || "transparent";
       if (output) {
         save.href = url;
-        save.download = output.name;
+        save.download = output.ref.name;
       }
       display();
     }
@@ -647,7 +641,7 @@ export function createCompression() {
   async function makeArchive() {
     invalidate();
     const ticket = revision,
-      ready = rows.flatMap((r) => (r.output ? [r.output] : []));
+      ready = rows.flatMap((r) => (r.output ? [r.output.ref] : []));
     if (!ready.length) return;
     text("#batchArchiveSize", "Готовим ZIP…");
     try {

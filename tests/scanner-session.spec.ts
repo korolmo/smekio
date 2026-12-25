@@ -11,7 +11,7 @@ for (const replace of [false, true]) test(replace
   await corner.press("Shift+ArrowRight");
   await expect(corner).toHaveAccessibleName(/10, 0/);
   await page.getByRole("link", {name: "Все инструменты"}).click();
-  await expect(page.locator("article")).toHaveCount(6);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
   await page.evaluate(() => {
     const decode = window.createImageBitmap.bind(window);
     window.createImageBitmap = (async (...args: Parameters<typeof createImageBitmap>) => {
@@ -115,4 +115,26 @@ test.describe("сенсорный сканер", () => {
     await page.locator("#enhance").tap();
     expect(await getValue()).toBe(enhanced);
   });
+});
+
+test("сканер читает начало простого PNG один раз и декодирует один раз", async ({ page }) => {
+  await page.goto("/#/scanner");
+  const file = await picture(page, 200, 160, "white");
+  await page.evaluate(() => {
+    const slice = Blob.prototype.slice;
+    const decode = window.createImageBitmap;
+    const counts = { headers: 0, decodes: 0 };
+    Reflect.set(window, "frameCounts", counts);
+    Blob.prototype.slice = function (start, ...rest) {
+      if (this instanceof File && this.name === "кадр.png" && start === 0) counts.headers++;
+      return slice.call(this, start, ...rest);
+    };
+    window.createImageBitmap = ((...args: Parameters<typeof createImageBitmap>) => {
+      counts.decodes++;
+      return Reflect.apply(decode, window, args);
+    }) as typeof createImageBitmap;
+  });
+  await page.locator("#file").setInputFiles(file);
+  await expect(page.locator(".corner").first()).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, "frameCounts"))).toEqual({ headers: 1, decodes: 1 });
 });

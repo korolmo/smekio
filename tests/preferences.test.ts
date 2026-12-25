@@ -18,3 +18,11 @@ test("только проверенные идентификаторы и нас
     expect(p.value.fox).toBe(false);
   }
 });
+
+test("все шесть ID восстанавливаются, каталог и неизвестные значения отбрасываются", () => {
+  const expected = ["measure", "compress", "photo-pdf", "resize", "hide", "scanner"];
+  const raw = [...expected, "tools", "toString", "__proto__", null, 2, "measure"];
+  const p = preferences({ getItem: () => JSON.stringify({ favorites: raw, recent: raw }), setItem() {} });
+  expect(p.value.favorites).toEqual(expected);
+  expect(p.value.recent).toEqual(expected);
+});

@@ -1,11 +1,10 @@
 import template from "./workshop.html?raw";
 import logo from "../logo.svg";
-import { prefs, type Id } from "./preferences";
-import { registry } from "./registry";
+import { prefs } from "./preferences";
+import { isTool, type Id } from "./registry";
 import "./workshop.css";
-const tasks = [
-  {
-    id: "compress" as Id,
+const cardsById = {
+  compress: {
     name: "Сжать фото",
     sub: "Вес в КБ или МБ",
     terms: "500 кб уменьшить вес лимит анкета сжатие",
@@ -23,8 +22,7 @@ const tasks = [
     pose: "показывает снимок маяка",
     pos: "0 0",
   },
-  {
-    id: "measure" as Id,
+  measure: {
     name: "Размеры на фото",
     sub: "Линии и подписи",
     terms: "измерить замер рулетка длина нанести размеры разметка",
@@ -43,8 +41,7 @@ const tasks = [
     pose: "растягивает рулетку",
     pos: "center",
   },
-  {
-    id: "photo-pdf" as Id,
+  "photo-pdf": {
     name: "Фото в PDF",
     sub: "Один документ",
     terms: "пдф собрать объединить три снимка документы",
@@ -63,8 +60,7 @@ const tasks = [
     pose: "собирает три снимка со скрепкой",
     pos: "100% 0",
   },
-  {
-    id: "resize" as Id,
+  resize: {
     name: "Изменить размер и формат",
     sub: "Пиксели, JPG, PNG, WebP",
     terms: "ширина 1200 px высота пикселей webp изменить размер и формат конвертировать",
@@ -83,8 +79,7 @@ const tasks = [
     pose: "выглядывает из бирюзовой рамки",
     pos: "0 100%",
   },
-  {
-    id: "hide" as Id,
+  hide: {
     name: "Скрыть данные",
     sub: "Лица и номера",
     terms: "замазать номер скрыть адрес личные данные закрыть лицо",
@@ -103,8 +98,7 @@ const tasks = [
     pose: "держит щит с замком",
     pos: "100% 100%",
   },
-  {
-    id: "scanner" as Id,
+  scanner: {
     name: "Сканер",
     sub: "Снять и выровнять лист",
     terms: "камера сканировать документ скан пдф pdf перспектива границы",
@@ -122,9 +116,27 @@ const tasks = [
     pose: "показывает снимки",
     pos: "100% 0",
   },
-];
+} satisfies Record<Id, {
+  name: string;
+  sub: string;
+  terms: string;
+  color: string;
+  icon: string;
+  head: string;
+  key: string;
+  about: string;
+  start: string;
+  end: string;
+  value: string;
+  info: string;
+  from: string;
+  to: string;
+  pose: string;
+  pos: string;
+}>;
 
-const names = tasks.map((task) => task.id);
+const names = Object.keys(cardsById).filter(isTool);
+const tasks = names.map((id) => ({ id, ...cardsById[id] }));
 export function createWorkshop() {
   const root = document.createElement("div");
   root.className = "workshop";
@@ -151,7 +163,7 @@ export function createWorkshop() {
   }
   function scene(i: number, finished = false) {
     const own = $("#own") as HTMLAnchorElement;
-    own.hidden = !Object.hasOwn(registry, names[i]) || finished;
+    own.hidden = finished;
     own.href = "#/" + names[i];
     own.textContent = "Открыть инструмент →";
     active = i;
@@ -189,12 +201,9 @@ export function createWorkshop() {
   const cards = tasks.map((t, i) => {
     const id = t.id,
       card = document.createElement("article");
-    const ready = Object.hasOwn(registry, id);
-    const title = ready ? document.createElement("a") : document.createElement("div");
-    if (title instanceof HTMLAnchorElement) {
-      title.href = "#/" + id;
-      title.setAttribute("aria-label", t.name);
-    }
+    const title = document.createElement("a");
+    title.href = "#/" + id;
+    title.setAttribute("aria-label", t.name);
     card.setAttribute("aria-label", t.name);
     title.className = "task";
     card.style.setProperty("--tone", t.color);
@@ -206,11 +215,6 @@ export function createWorkshop() {
       "</b><small>" +
       t.sub +
       "</small>";
-    if (!ready) {
-      const badge = document.createElement("small");
-      badge.textContent = "В разработке";
-      title.append(badge);
-    }
     const demo = document.createElement("button"),
       star = document.createElement("button");
     demo.textContent = "Пример";

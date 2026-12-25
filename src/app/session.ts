@@ -1,4 +1,3 @@
-export type Tool = "measure" | "compress" | "photo-pdf" | "resize" | "hide" | "scanner";
 export type ImageRef = Readonly<{
   id: string;
   original: File;

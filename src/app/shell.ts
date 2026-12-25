@@ -3,7 +3,7 @@ import { prefs } from "./preferences";
 document.documentElement.style.colorScheme = prefs.value.theme;
 import "./shell.css";
 import { route } from "./router";
-import { registry, type Route, type Screen } from "./registry";
+import { isTool, registry, type Route, type Screen } from "./registry";
 const host = document.querySelector("main")!;
 const link = document.querySelector<HTMLAnchorElement>("header a")!;
 const notice = document.getElementById("notice")!;
@@ -46,7 +46,7 @@ export const send: Send = async (input, signal) => {
   };
   host.inert = true;
   try {
-    const id = input.to as Route;
+    const id = input.to;
     const target: Screen = screens.get(id) ?? (await registry[id]());
     if (controller.signal.aborted) {
       if (!screens.has(id)) target.dispose();
@@ -97,7 +97,7 @@ export async function show(): Promise<Screen | undefined> {
     active = screen;
     screen.activate(host);
     link.closest("header")!.hidden = id === "tools";
-    if (id !== "tools")
+    if (isTool(id))
       prefs.update({ recent: [id, ...prefs.value.recent.filter((x) => x !== id)] });
     const title = host.querySelector("h1")!;
     title.tabIndex = -1;

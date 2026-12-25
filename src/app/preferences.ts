@@ -1,5 +1,4 @@
-export const ids = ["measure", "compress", "photo-pdf", "resize", "hide", "scanner"] as const;
-export type Id = (typeof ids)[number];
+import { isTool, type Id } from "./registry";
 type Settings = {
   theme: "light dark" | "light" | "dark";
   fox: boolean;
@@ -15,7 +14,7 @@ export function preferences(storage?: Pick<Storage, "getItem" | "setItem">) {
   } catch {}
   function valid(list: unknown) {
     return Array.isArray(list)
-      ? Array.from(new Set<Id>(list.filter((id) => ids.includes(id))))
+      ? Array.from(new Set<Id>(list.filter(isTool)))
       : [];
   }
   const value: Settings = {

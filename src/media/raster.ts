@@ -7,9 +7,11 @@ export async function encode(canvas: HTMLCanvasElement, type: string, quality?: 
     throw Error("Браузер не смог сохранить этот формат. Попробуйте другой.");
   return blob;
 }
-export async function render(file: File, valid: () => boolean, target?: { w: number; h: number; color?: string }) {
+type Target = { w: number; h: number; color?: string };
+export async function render(file: File, valid: () => boolean, target?: Target | ((w: number, h: number) => Target)) {
   const { w, h, kind } = await inspectImage(file);
   if (!valid()) throw Error("Отменено");
+  const size = typeof target === "function" ? target(w, h) : target;
   // В серии декодируем без <img> и URL. Пиксели декодера нужны только до drawImage.
   const image = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => {
     throw Error("Фото не открылось. Проверьте файл или выберите другое.");
@@ -18,7 +20,7 @@ export async function render(file: File, valid: () => boolean, target?: { w: num
     if (!valid()) throw Error("Отменено");
     if (image.width !== w || image.height !== h)
       throw Error("Не удалось проверить ориентацию");
-    const canvas = draw(image, target?.w ?? w, target?.h ?? h, target?.color);
+    const canvas = draw(image, size?.w ?? w, size?.h ?? h, size?.color);
     return { canvas, w, h, kind };
   } finally {
     image.close();

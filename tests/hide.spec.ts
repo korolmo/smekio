@@ -131,7 +131,7 @@ test("с клавиатуры — две области, отмена, возв�
   const old = await save.getAttribute("href");
   const canvas = await page.locator("canvas").elementHandle();
   await page.locator("header a").first().click();
-  await expect(page.locator("article a")).toHaveCount(6);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
   expect(await canvas!.evaluate(c => (c as HTMLCanvasElement).width)).toBe(0);
   expect(await page.evaluate(u => fetch(u!).then(() => true, () => false), old)).toBe(false);
   await page.goBack();

@@ -46,3 +46,33 @@ test("избранное, недавние и отключение лисёнк�
   expect(images).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.style.colorScheme)).toBe("dark");
 });
+
+test("главная содержит все шесть названных инструментов, избранное и история сохраняют каждый", async ({ page }) => {
+  const tools = [
+    ["#/compress", "Сжать фото"],
+    ["#/measure", "Размеры на фото"],
+    ["#/photo-pdf", "Фото в PDF"],
+    ["#/resize", "Изменить размер и формат"],
+    ["#/hide", "Скрыть данные"],
+    ["#/scanner", "Сканер"],
+  ];
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
+  const links = page.locator("article a");
+  const pairs = () => links.evaluateAll(elements => elements.map(a => [a.getAttribute("href"), a.getAttribute("aria-label")]));
+  await expect.poll(pairs).toEqual(tools);
+  for (const [href, title] of tools) {
+    await page.getByLabel("В избранное — " + title).click();
+    await page.getByRole("link", { name: title, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(href + "$"));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+    await page.getByRole("link", { name: "Все инструменты" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
+  }
+  await page.reload();
+  await page.locator("#favorites").click();
+  await expect.poll(() => links.evaluateAll(elements => elements.filter(a => !a.closest("article")!.hidden).map(a => a.getAttribute("href")))).toEqual(tools.map(([href]) => href));
+  await page.locator("#recent").click();
+  await expect.poll(() => links.evaluateAll(elements => elements.filter(a => !a.closest("article")!.hidden).sort((a,b) => Number((a.closest("article") as HTMLElement).style.order) - Number((b.closest("article") as HTMLElement).style.order)).map(a => a.getAttribute("href")))).toEqual(tools.map(([href]) => href).reverse());
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("smekio.preferences.v1")!).recent)).toEqual(tools.map(([href]) => href.slice(2)).reverse());
+});

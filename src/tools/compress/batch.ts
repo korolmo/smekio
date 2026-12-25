@@ -1,12 +1,16 @@
 import type { ImageRef } from "../../app/session";
 import { Codec, type Options, type Result } from "./codec";
 import { derive } from "../../app/session";
+export function compressedCopy(parent: ImageRef, blob: Blob, kind: string) {
+  const name = parent.name.replace(/\.[^.]*$/, "") + "-копия." + (kind === "jpeg" ? "jpg" : kind);
+  return derive(parent, blob, name, "compressed");
+}
 export type State = "waiting" | "working" | "ready" | "error" | "cancelled";
 export type Row = {
   input: ImageRef;
   state: State;
   detail: string;
-  output?: Result & { ref: ImageRef; name: string; kind: string };
+  output?: Result & { ref: ImageRef; kind: string };
   selected: boolean;
   matte?: string;
 };
@@ -42,8 +46,8 @@ export async function compressRow(
           (result.blob.size - opt.limit) +
           " байт. Измените лимит, формат или режим и повторите.",
       );
-    const name = file.name.replace(/\.[^.]*$/, "") + "-копия." + (kind === "jpeg" ? "jpg" : kind);
-    return { ...result, kind, name, ref: derive(row.input, result.blob, name, "compressed") };
+    const ref = compressedCopy(row.input, result.blob, kind);
+    return { ...result, kind, ref };
   } finally {
     source.canvas.width = source.canvas.height = 0;
   }

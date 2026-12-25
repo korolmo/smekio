@@ -101,7 +101,7 @@ test("состав сборки и граф импортов", async () => {
 
 test("ошибка загрузки инструмента и повтор без потери работы", async ({ page }) => {
   await page.goto("/#/tools");
-  await expect(page.locator("article a")).toHaveCount(6);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Все инструменты");
   const modulePath = /\/screen-[\w-]+\.js$/;
   await page.route(modulePath, (r) => r.abort());
   await page.getByRole("link", { name: "Размеры на фото", exact: true }).click();
