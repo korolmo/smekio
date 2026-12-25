@@ -1,9 +1,9 @@
-/* Shared workflow for the two photo editors. */
-:root:has(.compression, .pdf-tool) {
+/* Shared workflow for photo editors. */
+:root:has(.compression, .pdf-tool, .resize-tool, .hide-tool) {
   background: var(--paper);
 }
 
-:is(.compression, .pdf-tool) {
+:is(.compression, .pdf-tool, .resize-tool, .hide-tool) {
   .intro {
     gap: 14px;
     margin-block: 28px 22px;
@@ -147,3 +147,6 @@
 }
 .compression { --tone: #385ae0; }
 .pdf-tool { --tone: #ed5059; }
+
+.resize-tool { --tone: #119b87; }
+.hide-tool { --tone: #884ce1; }

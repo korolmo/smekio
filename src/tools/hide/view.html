@@ -1,6 +1,17 @@
 <div class="intro">
-  <h1>Скрыть данные</h1>
-  <span class="secure">Обработка на устройстве</span>
+  <div class="photo-heading">
+    <span class="tool-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M2 12Q12 -1 22 12 12 25 2 12ZM4 21 20 3" /></svg>
+    </span>
+    <h1>Скрыть данные</h1>
+  </div>
+  <p class="secure">
+    <svg viewBox="0 0 24 24">
+      <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z" />
+      <path d="m8 12 3 3 5-6" />
+    </svg>
+    Фото обрабатываются на устройстве
+  </p>
 </div>
 <div class="layout">
   <section class="panel stage" aria-label="Фотография">
@@ -8,9 +19,12 @@
     <div id="drop">
       <div class="fox" aria-hidden="true"></div>
       <h2>Выберите одно фото</h2>
-      <p>JPG, PNG или WebP · до 16 Мп и 8192 px по стороне</p>
-      <button id="choose" class="main">Выбрать фото</button>
-      <p class="desktop">Или перетащите файл сюда либо вставьте из буфера</p>
+      <p>Статичные JPG, PNG или WebP<span class="desktop"> · Перетащите сюда или вставьте из буфера</span></p>
+      <p class="input-limits">До 16 Мп и 8192 px по стороне.</p>
+      <button id="choose" class="main">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4" /></svg>
+        Выбрать фото
+      </button>
     </div>
     <div id="photo" hidden>
       <div class="row">
@@ -39,10 +53,12 @@
     <p id="instructions">Обведите лицо, номер или текст прямоугольником. Можно просто нажать на два противоположных угла.</p>
     <p>Оставьте запас по краям. Повторите для каждого фрагмента.</p>
     <div class="rule"></div>
-    <div class="feedback" role="status"><div><b id="status"></b><p id="hint"></p></div></div>
-    <button id="apply" class="main" disabled>Создать копию</button>
-    <button id="cancel" class="soft" hidden>Отменить обработку</button>
-    <a id="save" class="main" download="smekio.png" hidden>Скачать копию</a>
+    <div class="photo-actions">
+      <div class="feedback" role="status"><div><b id="status"></b><p id="hint"></p></div></div>
+      <button id="apply" class="main" disabled>Создать копию</button>
+      <button id="cancel" class="soft" hidden>Отменить обработку</button>
+      <div id="result" hidden><a id="save" class="main" download="smekio.png">Скачать копию</a></div>
+    </div>
     <p>В копии PNG чёрные полосы станут частью снимка. Оригинал останется без изменений.</p>
   </section>
 </div>

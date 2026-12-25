@@ -237,3 +237,15 @@ test("ориентация EXIF применяется один раз при с
   expect(png.readUInt32BE()).toBe(0x89504e47);
   expect(await pixels(page, png)).toMatchObject({ w: 40, h: 60 });
 });
+
+test("на экране 320 px заголовок помещается в две строки", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#/resize");
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toBeVisible();
+  const lines = await heading.evaluate(async (el) => {
+    await document.fonts.ready;
+    return Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
+  });
+  expect(lines).toBeLessThanOrEqual(2);
+});

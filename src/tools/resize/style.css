@@ -1,10 +1,13 @@
 .resize-tool {
   padding-bottom: 20px;
-  .fox {
-    background-position: 0 100%;
+  .photo-heading h1 {
+    text-wrap: balance;
+    @media (max-width: 430px) {
+      font-size: clamp(26px, 8vw, 34px);
+    }
   }
-  #drop .desktop {
-    margin: 16px 0 0;
+  #drop .fox {
+    background-position: 0 100%;
   }
   .dimensions {
     display: grid;

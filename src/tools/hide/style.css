@@ -1,7 +1,6 @@
 .hide-tool {
   padding-bottom: 20px;
-  .fox { background-position: 100% 100%; }
-  #drop .desktop { margin: 16px 0 0; }
+  #drop .fox { background-position: 100% 100%; }
   .settings > p { margin-top: 12px; }
   #photo .row { flex-wrap: wrap; }
   #view {

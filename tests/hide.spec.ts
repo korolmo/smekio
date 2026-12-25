@@ -331,3 +331,27 @@ test("файл маяка с диска — проверка каждого пи
     return changed;
   })).toBeGreaterThan(0);
 });
+
+test("при возврате к фото с клавиатуры видны и размер готовой копии, и координаты", async ({ page }) => {
+  await page.goto("/#/hide");
+  await page.locator("#file").setInputFiles(await picture(page, 400, 200));
+  const area = page.locator("#surface");
+  await expect(page.locator("canvas")).toBeVisible();
+  for (const key of ["Home", "Enter", "Shift+ArrowRight", "Shift+ArrowDown", "Enter"])
+    await area.press(key);
+  await page.locator("#apply").press("Enter");
+  const save = page.locator("#save");
+  await expect(save).toBeVisible();
+  const bytes = await save.evaluate(async (a: HTMLAnchorElement) => (await (await fetch(a.href)).blob()).size);
+  await area.press("Home");
+  await expect(area).toBeFocused();
+  await expect(page.locator("#hint")).toContainText("Указатель");
+  await expect(save).toBeVisible();
+  const status = await page.getByRole("status").innerText();
+  expect(status.replace(/\s/g, "")).toContain(String(bytes));
+  await area.press("Enter");
+  await expect(save).toBeHidden();
+  await area.press("Escape");
+  await expect(save).toBeVisible();
+  expect((await page.getByRole("status").innerText()).replace(/\s/g, "")).toContain(String(bytes));
+});

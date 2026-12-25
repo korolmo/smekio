@@ -8,6 +8,7 @@ import { render } from "../../media/raster";
 import { selection, type Area } from "./selection";
 import template from "./view.html?raw";
 import "../../app/media.css";
+import "../../app/photo-workflow.css";
 import "./style.css";
 
 type Source = { file: File; transferId?: string };
@@ -53,7 +54,7 @@ export function createHide(): Screen {
     const ready = !!output && !!canvas && !job && !tool.pending && root.isConnected;
     if (!ready && url) releaseLink();
     if (ready && !url) save.href = url = URL.createObjectURL(output!);
-    save.hidden = !ready;
+    get("#result").hidden = !ready;
     get("#drop").hidden = !!source;
     get("#photo").hidden = !source;
     get("#view").hidden = !canvas;
@@ -72,9 +73,10 @@ export function createHide(): Screen {
       !source ? "Выберите фотографию" : !canvas ? "Фото не отображается" :
       !areas.length ? "Отметьте первую область" :
       "Закрыто областей — " + areas.length;
+    const pointer = surface.matches(":focus-visible") ? "Указатель " + tool.position : "";
     get("#hint").textContent = job ? "" :
-      surface.matches(":focus-visible") ? "Указатель " + tool.position :
-      ready ? "PNG · " + output!.size.toLocaleString("ru-RU") + " Б" :
+      ready ? "PNG · " + output!.size.toLocaleString("ru-RU") + " байт" + (pointer ? " · " + pointer : "") :
+      pointer ? pointer :
       areas.length ? "Проверьте, что всё важное закрыто." : "Выделите фрагменты вручную.";
   }
 

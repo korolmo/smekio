@@ -6,13 +6,14 @@ import { asFile } from "../../app/session";
 import { read, render, encode } from "../../media/raster";
 import template from "./view.html?raw";
 import "../../app/media.css";
+import "../../app/photo-workflow.css";
 import "./style.css";
 
 type Source = Omit<Awaited<ReturnType<typeof read>>, "canvas"> & { transferId?: string };
 type Size = { w: number; h: number };
 const formatName = (kind: string) => kind === "jpeg" ? "JPG" : kind === "webp" ? "WebP" : "PNG";
-const describe = ({ w, h }: Size, kind: string, blob: Blob) =>
-  w + " × " + h + " px · " + formatName(kind) + " · " + blob.size.toLocaleString("ru-RU") + " Б";
+const describe = ({ w, h }: Size, kind: string, blob: Blob, unit = "Б") =>
+  w + " × " + h + " px · " + formatName(kind) + " · " + blob.size.toLocaleString("ru-RU") + " " + unit;
 
 export function createResize(): Screen {
   const root = document.createElement("div");
@@ -80,7 +81,7 @@ export function createResize(): Screen {
       hint.textContent = "Введите целое число от 1 до 8192. В кадре должно быть не больше 16 Мп.";
     } else if (output) {
       status.textContent = output === source.file ? "Без изменений" : "Копия готова";
-      hint.textContent = describe(size, type, output);
+      hint.textContent = describe(size, type, output, "байт");
     } else {
       status.textContent = size.w + " × " + size.h + " px · " + formatName(type);
       hint.textContent = matte && !accept.checked ? "Подтвердите белый фон или выберите PNG." :
@@ -130,7 +131,7 @@ export function createResize(): Screen {
     update();
   }
 
-  async function process(work: (signal: AbortSignal) => Promise<void>) {
+  async function process(work: (signal: AbortSignal) => Promise<void>, focus?: HTMLElement) {
     job?.abort();
     const controller = job = new AbortController();
     get("#error").hidden = true;
@@ -141,7 +142,10 @@ export function createResize(): Screen {
       if (!controller.signal.aborted)
         error(e instanceof Error && !(e instanceof RangeError) ? e.message : "Не удалось открыть фото.");
     } finally {
-      if (job === controller) stop();
+      if (job === controller) {
+        stop();
+        if (get("#error").hidden) focus?.focus({ preventScroll: true });
+      }
     }
   }
 
@@ -191,7 +195,7 @@ export function createResize(): Screen {
       save.download = src.file.name.replace(/\.[^.]+$/, "") + "-" + size.w + "x" + size.h +
         "." + (type === "jpeg" ? "jpg" : type);
       showImage();
-    });
+    }, save);
   };
 
   get("#choose").onclick = get("#replace").onclick = () => file.click();
