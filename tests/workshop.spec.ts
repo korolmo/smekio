@@ -9,7 +9,7 @@ test("поиск разделяет байты и пиксели, примеры
   await search.fill("1200 пикселей");
   await expect(page.locator("article:visible")).toHaveCount(1);
   await expect(page.locator("article:visible a")).toHaveAttribute("href", "#/resize");
-  await page.getByRole("button", { name: "Пример", exact: true }).click();
+  await page.getByRole("button", { name: /^Пример — Изменить размер/ }).click();
   await expect(page.locator("#label")).toContainText("пример");
   await expect(page.locator("#own")).toHaveAttribute("href", "#/resize");
   await expect(page.locator("input[type=file]")).toHaveCount(0);
@@ -17,7 +17,7 @@ test("поиск разделяет байты и пиксели, примеры
   await expect(page.locator("h2")).toContainText("1200 × 800");
   await search.fill("Скрыть");
   await expect(page.locator("article:visible a")).toHaveAttribute("href", "#/hide");
-  await page.getByRole("button", { name: "Пример", exact: true }).click();
+  await page.getByRole("button", { name: "Пример — Скрыть данные" }).click();
   await expect(page.locator("#own")).toHaveAttribute("href", "#/hide");
   await page.locator(".action").click();
   await expect(page.locator("h2")).toContainText("Номер скрыт");
@@ -75,7 +75,7 @@ test("главная содержит все восемь названных и�
   await page.locator("#favorites").click();
   await expect.poll(() => links.evaluateAll(elements => elements.filter(a => !a.closest("article")!.hidden).map(a => a.getAttribute("href")))).toEqual(tools.map(([href]) => href));
   await page.locator("#recent").click();
-  await expect.poll(() => links.evaluateAll(elements => elements.filter(a => !a.closest("article")!.hidden).sort((a,b) => Number((a.closest("article") as HTMLElement).style.order) - Number((b.closest("article") as HTMLElement).style.order)).map(a => a.getAttribute("href")))).toEqual(tools.map(([href]) => href).reverse());
+  await expect.poll(pairs).toEqual([...tools].reverse());
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("smekio.preferences.v1")!).recent)).toEqual(tools.map(([href]) => href.slice(2)).reverse());
 });
 
@@ -87,7 +87,7 @@ test("готовые PDF находятся в Документах по име�
   await expect(page.locator("article:visible a")).toHaveAttribute("href", "#/pdf-merge");
   await page.getByRole("searchbox").fill("разделить pdf");
   await expect(page.locator("article:visible a")).toHaveAttribute("href", "#/pdf-split");
-  await page.getByRole("button", { name: "Пример", exact: true }).click();
+  await page.getByRole("button", { name: "Пример — Разделить PDF" }).click();
   await page.locator(".action").click();
   await expect(page.locator("h2")).toContainText("4 страницы");
 });

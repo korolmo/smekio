@@ -364,7 +364,7 @@
     color: #394866;
   }
   .action,
-  #empty button {
+  #results button {
     background: #283bb4;
     color: white;
     font-weight: 750;
@@ -405,7 +405,7 @@
   #own:hover {
     background: #192d9d;
   }
-  #empty button:hover {
+  #results button:hover {
     background: #192d9d;
   }
   .done .action svg {
@@ -490,9 +490,16 @@
     box-shadow: 0 0 0 4px white;
     mask: none;
   }
-  #empty {
+  #results:not(.visually-hidden) {
     text-align: center;
     padding: 56px 10px;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   footer {
     padding: 24px 0 28px;

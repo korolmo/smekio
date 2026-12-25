@@ -55,9 +55,9 @@
     </div>
   </div>
   <div class="tools" role="group" aria-label="Инструменты"></div>
-  <div id="empty" hidden>
+  <div id="results" class="visually-hidden">
     <p role="status"></p>
-    <button>Показать все инструменты</button>
+    <button hidden>Показать все инструменты</button>
   </div>
   <section aria-label="Пример работы">
     <div class="copy">
@@ -65,14 +65,14 @@
         <div class="kicker"><i aria-hidden="true">✦</i><span id="label">На примере</span></div>
         <button class="back-card"><span aria-hidden="true">↑</span> К карточке</button>
       </div>
-      <div aria-live="polite" aria-atomic="true">
+      <div>
         <h2 tabindex="-1"></h2>
         <p></p>
       </div>
       <div class="actions">
         <a href="#/compress" id="own">Сжать своё фото →</a
         ><button class="action">
-          <span></span><svg viewBox="0 0 24 24"><use href="#arrow" /></svg>
+          <span></span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow" /></svg>
         </button>
       </div>
     </div>
@@ -85,7 +85,7 @@
       <span class="shine" aria-hidden="true">✦</span>
       <div class="fox" role="img"></div>
       <div class="measure">
-        <span></span><svg viewBox="0 0 24 24"><use href="#arrow" /></svg><strong></strong>
+        <span></span><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#arrow" /></svg><strong></strong>
       </div>
     </div>
   </section>

@@ -143,6 +143,7 @@ test("отмена и снимок с имитируемой камеры осв
   const stopped=async()=>expect.poll(()=>page.evaluate(()=>Reflect.get(window,"track").readyState)).toBe("ended");
   await page.locator("#camera").click();
   await page.locator("#cancel-camera").click();
+  await expect(page.locator("#camera")).toBeFocused();
   await stopped();
   await expect(page.locator("#drop")).toBeVisible();
   await page.locator("#camera").click();

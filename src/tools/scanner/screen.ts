@@ -34,6 +34,7 @@ export function createScanner(): Screen {
   function refresh() {
     const preview = !!pixels;
     const ready = !!draft && source.width > 0;
+    get(".fox").hidden = !prefs.value.fox || !!job || !error.hidden;
     get("#restore").hidden = !draft || ready || !!job;
     get("#drop").hidden = get("#guide").hidden = !!draft;
     const controls = get(draft ? "#replacement" : "#drop");
@@ -59,7 +60,7 @@ export function createScanner(): Screen {
     refresh();
   }
 
-  async function perform(message: string, work: (signal: AbortSignal) => Promise<void>, focus?: string) {
+  async function perform(message: string, work: (signal: AbortSignal) => Promise<void>, focus?: string, cancelFocus?: string) {
     if (job) return;
     const task = new AbortController();
     job = task;
@@ -69,7 +70,9 @@ export function createScanner(): Screen {
     try {
       await work(task.signal);
     } catch (e) {
-      if ((e as Error).name !== "AbortError" && !task.signal.aborted) {
+      if ((e as Error).name === "AbortError") {
+        focus = cancelFocus;
+      } else if (!task.signal.aborted) {
         error.textContent = (e as Error).message;
         error.hidden = false;
       }
@@ -78,7 +81,8 @@ export function createScanner(): Screen {
       if (job === task) {
         job = undefined;
         refresh();
-        if (focus && error.hidden) get(focus).focus();
+        if (!error.hidden && !draft) get("#choose").focus();
+        else if (focus && error.hidden) get(focus).focus();
       }
     }
   }
@@ -134,7 +138,7 @@ export function createScanner(): Screen {
         };
         if (restore?.preview) await align(signal);
       }, signal);
-    }, restore ? undefined : ".corner");
+    }, restore ? undefined : ".corner", input ? "#choose" : "#camera");
   }
 
   function receive(files: File[]) {
@@ -142,6 +146,8 @@ export function createScanner(): Screen {
     if (files.length > 1) {
       error.textContent = "Выберите один снимок.";
       error.hidden = false;
+      refresh();
+      if (!draft && !job) get("#choose").focus();
       return;
     }
     // Вставка и перенос доступны сразу после возврата, пока декодируется прошлый кадр.
@@ -158,7 +164,10 @@ export function createScanner(): Screen {
     file.value = "";
   };
   get("#camera").onclick = () => void load();
-  get("#stop").onclick = cancel;
+  get("#stop").onclick = () => {
+    cancel();
+    if (!draft) get("#camera").focus();
+  };
   get("#full").onclick = () => {
     draft!.points = frame(source.width, source.height);
     draft!.hint = "Выбран весь кадр.";
@@ -203,7 +212,6 @@ export function createScanner(): Screen {
     activate(host) {
       life = new AbortController();
       host.replaceChildren(root);
-      get(".fox").hidden = !prefs.value.fox;
       bindInputs(root, receive, life.signal);
       refresh();
       if (draft) void load(draft.file, draft);

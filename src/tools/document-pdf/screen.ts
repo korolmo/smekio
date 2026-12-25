@@ -26,6 +26,7 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     choose = $<HTMLButtonElement>("choose"), build = $<HTMLButtonElement>("build"), save = $<HTMLAnchorElement>("save"),
     rows: Row[] = [];
   let life: AbortController | undefined, job: AbortController | undefined, output: Output | undefined;
+  const warning = $("error");
   let status = "", problem = "";
   file.multiple = merge;
   root.querySelector("h1")!.textContent = merge ? "Объединить PDF" : "Разделить PDF";
@@ -86,8 +87,9 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     build.disabled = busy || pending() || rows.some(row => !!row.error) || !!issue ||
       (merge ? rows.length < 2 : !groups);
     $("count").textContent = `${rows.length} PDF · ${total} стр.`;
-    $("error").hidden = !problem && !(merge && issue);
-    $("error").textContent = problem || issue;
+    warning.hidden = !problem && !(merge && issue);
+    warning.textContent = problem || issue;
+    root.querySelector<HTMLElement>(".fox")!.hidden = !prefs.value.fox || !warning.hidden || busy;
     $("status").textContent = status;
     $("result").hidden = busy || !output;
     build.className = output && !busy ? "soft" : "main";
@@ -99,6 +101,9 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     } else save.removeAttribute("href");
   }
   function render() {
+    // До выбора файла настройки могут быть на несколько экранов ниже кнопки.
+    const anchor = rows.length ? $("status") : $("drop");
+    if (warning.previousElementSibling !== anchor) anchor.after(warning);
     $("list").hidden = !rows.length;
     $("drop").hidden = !!rows.length;
     const list = $("documents");
@@ -175,7 +180,13 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     try {
       if (!merge && files.length !== 1) throw Error("Для разделения нужен один PDF.");
       checkSize(merge ? [...rows.map(row => row.file), ...files] : files);
-    } catch (error) { problem = message(error); updateControls(); return; }
+    } catch (error) {
+      problem = message(error);
+      updateControls();
+      if (!rows.length) choose.focus();
+      warning.scrollIntoView({ block: "nearest" });
+      return;
+    }
     if (!merge && rows.length) { void replace(files[0]); return; }
     rows.push(...files.map(file => ({ file })));
     resetResult(); problem = ""; status = ""; render(); void inspect();
@@ -246,7 +257,7 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
   return {
     activate(host) {
       life?.abort(); life = new AbortController();
-      host.replaceChildren(root); root.querySelector<HTMLElement>(".fox")!.hidden = !prefs.value.fox;
+      host.replaceChildren(root);
       bindInputs(root, receive, life.signal); render();
     },
     suspend() { stop(true); life?.abort(); },

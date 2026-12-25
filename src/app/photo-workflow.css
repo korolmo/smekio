@@ -136,6 +136,17 @@
       margin-bottom: 14px;
     }
   }
+  @media (max-width: 800px) and (max-height: 540px) {
+    .intro {
+      margin-block: 12px 10px;
+    }
+    #drop {
+      padding-block: 12px;
+    }
+    #drop .fox {
+      width: 72px;
+    }
+  }
   @media (max-width: 390px) {
     .photo-actions:has(#result:not([hidden])),
     .photo-actions:has(#batchZip:not([hidden])) {

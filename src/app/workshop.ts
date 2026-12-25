@@ -7,7 +7,7 @@ const cardsById = {
   compress: {
     name: "Сжать фото",
     sub: "Вес в КБ или МБ",
-    terms: "500 кб уменьшить вес лимит анкета анкеты сжатие",
+    terms: "500 кб уменьшить размер вес лимит анкета анкеты сжатие",
     color: "#385ae0",
     icon: "M3 3l7 7H4m6 0V4m11 17-7-7h6m-6 0v6",
     head: "Сжать фото до ",
@@ -25,7 +25,7 @@ const cardsById = {
   measure: {
     name: "Размеры на фото",
     sub: "Линии и подписи",
-    terms: "измерить замер рулетка длина нанести размеры разметка",
+    terms: "измерить замер рулетка длина нанести подписать разметка",
     color: "#ec7922",
     icon: "M3 15 15 3l6 6L9 21Zm9-9 3 3m-6 0 2 2m-5 1 3 3",
     head: "Подписать длину ",
@@ -44,7 +44,7 @@ const cardsById = {
   "photo-pdf": {
     name: "Фото в PDF",
     sub: "Один документ",
-    terms: "пдф собрать три снимка документы",
+    terms: "пдф собрать три снимка документы файл конвертировать",
     color: "#ed5059",
     icon: "M6 3h8l5 5v13H6Zm8 0v6h5M9 13h7m-7 4h5",
     head: "Собрать фото в ",
@@ -63,7 +63,7 @@ const cardsById = {
   resize: {
     name: "Изменить размер и формат",
     sub: "Пиксели, JPG, PNG, WebP",
-    terms: "ширина 1200 px высота пикселей webp изменить размер и формат конвертировать",
+    terms: "фото ширина 1200 px высота уменьшить конвертировать",
     color: "#119b87",
     icon: "M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m5-8h8v8H8Z",
     head: "Задать ширину ",
@@ -82,7 +82,7 @@ const cardsById = {
   hide: {
     name: "Скрыть данные",
     sub: "Лица и номера",
-    terms: "замазать номер скрыть адрес личные данные закрыть лицо",
+    terms: "замазать номер машины скрыть адрес личные данные закрыть лицо",
     color: "#884ce1",
     icon: "M2 12Q12 -1 22 12 12 25 2 12ZM4 21 20 3",
     head: "Скрыть номер ",
@@ -101,7 +101,7 @@ const cardsById = {
   scanner: {
     name: "Сканер",
     sub: "Снять и выровнять лист",
-    terms: "камера сканировать документ скан пдф pdf перспектива границы",
+    terms: "камера отсканировать документ скан пдф pdf перспектива границы",
     color: "#147a9e",
     icon: "M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 7h10v10H7ZM2 12h20",
     head: "Выровнять ",
@@ -137,7 +137,7 @@ const cardsById = {
   "pdf-split": {
     name: "Разделить PDF",
     sub: "Страницы и диапазоны",
-    terms: "пдф pdf разделение извлечь вытащить вырезать отдельные страницы архив zip",
+    terms: "пдф pdf разделение разбить извлечь вытащить вырезать отдельные страницу архив zip",
     color: "#9556bc",
     icon: "M9 3h6v10H9Zm3 10v3m-7 5v-5h14v5M3 21h4m10 0h4",
     head: "Извлечь ",
@@ -176,11 +176,20 @@ const tasks = names.map((id) => ({ id, ...cardsById[id] }));
 // Число уточняет задачу, но не обязано совпадать с лимитом в демонстрации.
 function searchTerms(query: string) {
   const words = query.toLowerCase()
+    .replace(/(^|\s)\d+\s*[×xх]\s*\d+(?=$|\s)/g, "$1px")
     .replace(/(^|\s)\d+(?:[.,]\d+)?\s*(кб|мб|kb|mb|px|пиксел(?:ей|я|ь|и))(?=$|[\s,!?])/g, "$1$2")
+    .replace(/(^|\s)(?:jpe?g|png|webp)\s+в\s+(pdf|пдф)/g, "$1фото $2")
     .split(/[\s,!?]+/)
     .filter(Boolean)
-    .map(word => word === "kb" ? "кб" : word === "mb" ? "мб" : word.startsWith("пиксел") ? "px" : word);
-  const terms = words.filter(word => word !== "до" && word !== "для");
+    .map(word => {
+      if (word.startsWith("фотографи")) return "фото";
+      if (word.startsWith("пиксел")) return "px";
+      if (word === "jpeg") return "jpg";
+      if (word === "перевести") return "конвертировать";
+      return word === "kb" ? "кб" : word === "mb" ? "мб" : word;
+    });
+  const terms = words.filter(word => !["до", "для", "в", "на", "из"].includes(word))
+    .map(word => word === "объединить" && words.includes("фото") ? "собрать" : word);
   return terms.length ? terms : words;
 }
 
@@ -192,6 +201,10 @@ export function createWorkshop() {
   ($("#logo") as HTMLImageElement).src = logo;
   const input = $("[type=search]") as HTMLInputElement,
     panel = $("section"),
+    tools = $(".tools"),
+    results = $("#results"),
+    status = $("#results p"),
+    reset = $("#results button"),
     art = $(".fox"),
     settings = $("details") as HTMLDetailsElement;
   const fox = $("#fox") as HTMLInputElement,
@@ -263,12 +276,13 @@ export function createWorkshop() {
       "</small>";
     const demo = document.createElement("button"),
       star = document.createElement("button");
-    demo.setAttribute("aria-label", "Пример");
     demo.title = "Пример — " + t.name;
+    demo.setAttribute("aria-label", demo.title);
     demo.innerHTML =
       '<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4Z"/></svg><span>Пример</span>';
     demo.className = "example";
     demo.onclick = () => {
+      status.textContent = "";
       scene(i);
       $("h2").focus({ preventScroll: true });
       panel.scrollIntoView({ block: "nearest" });
@@ -280,10 +294,10 @@ export function createWorkshop() {
       const f = prefs.value.favorites;
       prefs.update({ favorites: f.includes(id) ? f.filter((v) => v !== id) : [...f, id] });
       filter();
-      if (card.hidden) ($("article:not([hidden]) .star") || $("#empty button")).focus();
+      if (card.hidden) ($("article:not([hidden]) .star") || reset).focus();
     };
     card.append(title, demo, star);
-    $(".tools").append(card);
+    tools.append(card);
     return card;
   });
   function filter() {
@@ -297,21 +311,29 @@ export function createWorkshop() {
       const matches = [true, !documentTool, documentTool, recent.includes(i), fav.includes(i)][mode];
       const hay = [t.name, t.sub, t.terms, t.key].join(" ").toLowerCase();
       card.hidden = !matches || !terms.every((w) => hay.includes(w));
-      card.style.order = String(mode === 3 ? recent.indexOf(i) : 0);
       card.lastElementChild!.setAttribute("aria-pressed", String(fav.includes(i)));
       if (!card.hidden) show.push(i);
     });
+    // Порядок обхода с клавиатуры должен совпадать с порядком карточек.
+    const order = mode === 3 ? recent.map(i => cards[i]) : cards;
+    if (order.some((card, i) => tools.children[i] !== card)) tools.prepend(...order);
     if (mode === 3) show.sort((a, b) => recent.indexOf(a) - recent.indexOf(b));
     modes.forEach((b, j) => b.setAttribute("aria-pressed", String(j === mode)));
     panel.hidden = !show.length;
-    $("#empty").hidden = !!show.length;
-    if (!show.length)
-      $("#empty p").textContent = input.value
+    results.classList.toggle("visually-hidden", !!show.length);
+    reset.hidden = !!show.length;
+    if (!show.length) {
+      status.textContent = input.value
         ? "Ничего не найдено. Попробуйте другое слово."
         : mode === 4
           ? "Нажмите звезду у инструмента, чтобы добавить его сюда."
           : "Здесь появятся недавно открытые инструменты.";
-    else if (!show.includes(active)) scene(show[0]);
+    } else {
+      status.textContent = show.length === 1
+        ? "Найден инструмент «" + tasks[show[0]].name + "»"
+        : "Найдено инструментов — " + show.length;
+      if (!show.includes(active)) scene(show[0]);
+    }
   }
   modes.forEach((button, i) => {
     button.onclick = () => {
@@ -320,14 +342,17 @@ export function createWorkshop() {
     };
   });
   input.oninput = filter;
-  $("#empty button").onclick = () => {
+  reset.onclick = () => {
     mode = 0;
     input.value = "";
     filter();
     input.focus();
   };
   $(".back-card").onclick = () => cards[active].querySelector<HTMLButtonElement>(".example")!.focus();
-  $(".action").onclick = () => scene(active, !done);
+  $(".action").onclick = () => {
+    scene(active, !done);
+    status.textContent = $("h2").textContent + ". " + $(".copy p").textContent;
+  };
 
   function apply() {
     document.documentElement.style.colorScheme = theme.value;
