@@ -26,11 +26,11 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run check
       - run: npm test
-      - name: Check catalog, privacy, navigation, compressed copies and scanner
+      - name: Check catalog, privacy, navigation, compressed copies, scanner and PDF tools
         if: github.event_name == 'pull_request'
         run: |
           npx --no-install playwright install --with-deps chromium
-          npm run test:e2e -- tests/distribution.spec.ts tests/navigation.spec.ts tests/workshop.spec.ts tests/compress-name.spec.ts tests/scanner.spec.ts tests/scanner-session.spec.ts --project=chromium --workers=2 --reporter=dot
+          npm run test:e2e -- tests/distribution.spec.ts tests/navigation.spec.ts tests/workshop.spec.ts tests/compress-name.spec.ts tests/scanner.spec.ts tests/scanner-session.spec.ts tests/document-pdf.spec.ts --project=chromium --workers=2 --reporter=dot
       - name: Run complete browser suite
         if: github.event_name == 'workflow_dispatch'
         run: |
