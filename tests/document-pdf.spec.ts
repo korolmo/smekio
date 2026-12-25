@@ -99,6 +99,7 @@ test("document tools fit narrow and wide layouts with a long filename", async ({
     await page.setViewportSize({ width, height: 900 });
     for (const route of ["pdf-merge", "pdf-split"]) {
       await page.goto("/#/" + route);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(route === "pdf-merge" ? "Объединить PDF" : "Разделить PDF");
       await expect(page.locator(width === 320 ? "#choose" : "#add")).toBeVisible();
       if (width === 320) await page.locator("#file").setInputFiles(await documentFile("оченьдлинноеимядокумента".repeat(5) + ".pdf", [300]));
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -126,6 +127,7 @@ test("loaded documents have compact controls and correct limits", async ({ page 
   await page.locator("#clear").click();
   await expect(page.locator("#drop")).toBeVisible();
   await page.goto("/#/pdf-merge");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Объединить PDF");
   await page.locator("#file").setInputFiles(first);
   await expect(page.locator("#drop")).toBeHidden();
   await expect(page.locator("#add")).toHaveText("Добавить PDF");

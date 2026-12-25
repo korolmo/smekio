@@ -1,6 +1,9 @@
 <div class="intro">
-  <h1>Сканер</h1>
-  <span class="secure">Обработка на устройстве</span>
+  <div class="photo-heading">
+    <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5M7 7h10v10H7ZM2 12h20"/></svg></span>
+    <h1>Сканер</h1>
+  </div>
+  <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg>Фото обрабатываются на устройстве</p>
 </div>
 <div class="layout">
   <section class="panel stage" aria-label="Снимок документа">
@@ -8,7 +11,16 @@
     <div id="drop">
       <div class="fox" aria-hidden="true"></div>
       <h2>Снимите один лист</h2>
-      <p>Положите его на тёмный фон. Оставьте место вокруг всех четырёх углов.</p>
+      <p>Положите лист на тёмный фон. Оставьте место вокруг четырёх углов.</p>
+      <p>Статичные JPG, PNG или WebP<span class="desktop"> · Перетащите сюда или вставьте из буфера</span></p>
+      <p id="formats" class="input-limits">До 20 МиБ, 16 Мп и 8192 px по стороне.</p>
+      <div class="actions">
+        <button id="camera" class="main">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>
+          Камера
+        </button>
+        <button class="soft" id="choose">Выбрать фото</button>
+      </div>
     </div>
     <div id="bounds" hidden>
       <div id="surface">
@@ -21,14 +33,7 @@
       </div>
     </div>
     <canvas id="result" aria-label="Выровненный лист" hidden></canvas>
-    <div class="actions">
-      <button id="camera" class="main">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>
-        Камера
-      </button>
-      <button class="soft" id="choose">Выбрать фото</button>
-    </div>
-    <p id="formats">JPG, PNG или WebP · до 20 МиБ, 16 Мп и 8192 px по стороне</p>
+    <div id="replacement"></div>
     <p id="busy" role="status" hidden></p>
     <button class="soft" id="stop" hidden>Отменить</button>
     <p id="error" role="alert" hidden></p>
@@ -50,7 +55,7 @@
       <button id="full" class="soft">Весь кадр</button>
       <button id="rectify" class="main">Выровнять</button>
     </div>
-    <div id="compare" hidden>
+    <div id="compare" class="document-result" hidden>
       <h2>Сравните варианты</h2>
       <div class="group" role="group" aria-label="Обработка">
         <button id="color" aria-pressed="true">Исходный цвет</button>

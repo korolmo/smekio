@@ -1,7 +1,10 @@
 .scanner-tool {
   .stage { text-align: center; }
-  .fox { background-position: 100% 0; }
+  #drop .fox { background-position: 100% 0; }
   .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 8px; }
+  #drop .actions { margin: 0; }
+  #drop .actions > button { min-height: 48px; }
+  #replacement:empty { display: none; }
   #choose { margin: 0; }
   .settings > div { display: grid; gap: 16px; }
   ol { padding: 0; list-style: none; margin: 0; counter-reset: step; }
@@ -66,7 +69,7 @@
     .stage, .settings { padding: 12px; }
     .layout { gap: 12px; }
     .actions > button { padding: 8px 12px; min-height: 46px; gap: 6px; font-size: 14px; }
-    #formats { font-size: 12px; }
+    #compare { padding: 10px; }
     .settings > div { gap: 10px; }
   }
 }

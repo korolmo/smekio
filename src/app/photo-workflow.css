@@ -1,9 +1,9 @@
-/* Shared workflow for photo editors. */
-:root:has(.compression, .pdf-tool, .resize-tool, .hide-tool) {
+/* Shared workflow for photo and document tools. */
+:root:has(.compression, .pdf-tool, .resize-tool, .hide-tool, .scanner-tool, .document-pdf) {
   background: var(--paper);
 }
 
-:is(.compression, .pdf-tool, .resize-tool, .hide-tool) {
+:is(.compression, .pdf-tool, .resize-tool, .hide-tool, .scanner-tool, .document-pdf) {
   .intro {
     gap: 14px;
     margin-block: 28px 22px;
@@ -67,6 +67,7 @@
     min-width: 0;
     overflow-wrap: anywhere;
   }
+  .document-result,
   .photo-actions:has(#result:not([hidden])),
   .photo-actions:has(#batchZip:not([hidden])) {
     padding: 15px;
@@ -150,3 +151,6 @@
 
 .resize-tool { --tone: #119b87; }
 .hide-tool { --tone: #884ce1; }
+.scanner-tool { --tone: #147a9e; }
+.document-pdf.merge { --tone: #bc4e6d; }
+.document-pdf.split { --tone: #9556bc; }

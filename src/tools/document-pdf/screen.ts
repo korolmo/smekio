@@ -6,6 +6,7 @@ import { checkSize, limits } from "./limits";
 import { parseRanges } from "./ranges";
 import template from "./view.html?raw";
 import "../../app/media.css";
+import "../../app/photo-workflow.css";
 import "./style.css";
 
 type Row = { file: File; pages?: number; error?: string };
@@ -18,7 +19,7 @@ const size = (bytes: number) => bytes >= 1024 * 1024
 export function createDocumentPdf(kind: "merge" | "split"): Screen {
   const merge = kind === "merge";
   const root = document.createElement("div");
-  root.className = "document-pdf";
+  root.className = `document-pdf ${kind}`;
   root.innerHTML = `<div class="wrap">${template}</div>`;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
   const file = $<HTMLInputElement>("file"), ranges = $<HTMLInputElement>("ranges"), mode = $<HTMLSelectElement>("mode"),
@@ -28,7 +29,9 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
   let status = "", problem = "";
   file.multiple = merge;
   root.querySelector("h1")!.textContent = merge ? "Объединить PDF" : "Разделить PDF";
-  $("intro").textContent = merge ? "Соберите несколько готовых документов в один." : "Сохраните нужные страницы готового документа.";
+  root.querySelector(".tool-icon path")!.setAttribute("d", merge
+    ? "M3 3h7v10H3Zm11 0h7v10h-7ZM5 16v2h14v-2m-7 2v3"
+    : "M9 3h6v10H9Zm3 10v3m-7 5v-5h14v5M3 21h4m10 0h4");
   $("drop-title").textContent = merge ? "Добавьте два или больше PDF" : "Добавьте один PDF";
   $("settings-title").textContent = merge ? "Порядок объединения" : "Выбор страниц";
   $("instructions").textContent = merge ? "Переместите документы вверх или вниз. Страницы каждого файла сохранят свой порядок." : "Введите номера страниц или диапазоны, которые хотите получить.";
@@ -76,7 +79,6 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     choose.disabled = busy;
     $<HTMLButtonElement>("add").disabled = busy;
     file.disabled = choose.disabled;
-    choose.textContent = rows.length && merge ? "Добавить PDF" : "Выбрать PDF";
     $<HTMLButtonElement>("clear").disabled = busy;
     $("resume").hidden = busy || !pending();
     $("cancel").hidden = !busy;
@@ -87,13 +89,14 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     $("error").hidden = !problem && !(merge && issue);
     $("error").textContent = problem || issue;
     $("status").textContent = status;
-    $("result").hidden = !output;
-    if (output) {
-      $("size").textContent = `${output.pages} стр. · ${output.files} PDF · ${size(output.blob.size)}`;
+    $("result").hidden = busy || !output;
+    build.className = output && !busy ? "soft" : "main";
+    if (output && !busy) {
+      $("size").textContent = `${output.pages} стр. · ${output.files} PDF · ${output.blob.size.toLocaleString("ru-RU")} байт`;
       save.href = output.url;
       save.download = output.name;
       save.textContent = output.name.endsWith(".zip") ? "Скачать ZIP ↓" : "Скачать PDF ↓";
-    }
+    } else save.removeAttribute("href");
   }
   function render() {
     $("list").hidden = !rows.length;
@@ -221,14 +224,23 @@ export function createDocumentPdf(kind: "merge" | "split"): Screen {
     } catch (error) {
       if (job === active) { problem = message(error); status = ""; }
     } finally {
-      if (job === active) { job = undefined; render(); }
+      if (job === active) {
+        job = undefined;
+        render();
+        if (output) save.focus();
+      }
     }
   }
   choose.onclick = $("add").onclick = () => file.click();
   file.onchange = () => { const files = Array.from(file.files ?? []); file.value = ""; receive(files); };
   $("clear").onclick = () => { rows.length = 0; ranges.value = ""; resetResult(); problem = ""; status = "Список очищен."; render(); choose.focus(); };
   $("resume").onclick = () => void inspect();
-  $("cancel").onclick = () => { stop(true); if (pending()) $("resume").focus(); else build.focus(); };
+  $("cancel").onclick = () => {
+    stop(true);
+    if (pending()) $("resume").focus();
+    else if (output) save.focus();
+    else build.focus();
+  };
   build.onclick = () => void produce();
   ranges.oninput = mode.onchange = () => { resetResult(); problem = ""; status = ""; updateControls(); };
   return {

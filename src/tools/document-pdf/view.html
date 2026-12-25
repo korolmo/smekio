@@ -1,19 +1,25 @@
-<div class="intro"><h1></h1><p id="intro"></p></div>
+<div class="intro">
+  <div class="photo-heading">
+    <span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path/></svg></span>
+    <h1></h1>
+  </div>
+  <p class="secure"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg>PDF обрабатываются на устройстве</p>
+</div>
 <div class="layout">
   <section class="panel stage" aria-label="Документы">
     <input id="file" type="file" accept="application/pdf,.pdf" hidden />
     <div id="drop">
       <div class="fox" aria-hidden="true"></div>
       <h2 id="drop-title"></h2>
-      <p>Готовые PDF · можно перетащить или вставить файлы</p>
-      <button class="main" id="choose">Выбрать PDF</button>
+      <p class="desktop">Перетащите сюда или вставьте из буфера</p>
+      <p id="limits" class="input-limits"></p>
+      <button class="main" id="choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></svg>Выбрать PDF</button>
     </div>
     <div id="list" hidden>
       <div class="row"><h2 id="count"></h2><button class="soft" id="add">Добавить PDF</button><button class="soft" id="clear">Очистить список</button></div>
       <ol id="documents" aria-label="Выбранные PDF"></ol>
       <p>Список сохраняется до закрытия или перезагрузки вкладки.</p>
     </div>
-    <p class="secure">Документы обрабатываются на вашем устройстве.</p>
   </section>
   <section class="panel settings" aria-label="Создание PDF">
     <h2 id="settings-title"></h2>
@@ -31,7 +37,6 @@
       <p id="mode-help"></p>
       <p id="selection" aria-live="polite"></p>
     </div>
-    <p id="limits" class="limits"></p>
     <p class="limits">Сохраняются страницы, текст и размеры. Проверьте результат: интерактивные формы, электронные подписи и скрытые данные могут измениться или остаться в копии.</p>
     <p id="status" role="status" aria-atomic="true"></p>
     <p id="error" role="alert" hidden></p>
@@ -39,7 +44,7 @@
     <button class="soft" id="resume" hidden>Продолжить проверку</button>
     <button class="main" id="build" disabled></button>
     <button class="soft" id="cancel" hidden>Отменить</button>
-    <div id="result" hidden>
+    <div id="result" class="document-result" hidden>
       <h2 id="result-title">Готово</h2>
       <p id="size"></p>
       <a id="save" class="main" download>Скачать PDF ↓</a>

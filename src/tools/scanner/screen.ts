@@ -11,6 +11,7 @@ import { openFrame, release, shoot } from "./input";
 import { enhance, rectify } from "./raster";
 import template from "./view.html?raw";
 import "../../app/media.css";
+import "../../app/photo-workflow.css";
 import "./style.css";
 
 type Draft = { file: File; points: Quad; hint: string; alpha: boolean; preview: boolean; improved: boolean };
@@ -25,7 +26,7 @@ export function createScanner(): Screen {
   let life = new AbortController(), job: AbortController | undefined;
   let restoring: AbortSignal | undefined;
   let draft: Draft | undefined, pixels: ImageData | undefined;
-  const hint = get("#hint"), error = get("#error");
+  const hint = get("#hint"), error = get("#error"), actions = get(".actions");
   const showCorners = handles(get("#surface"), () => {
     if (draft) draft.hint = hint.textContent = "Границы изменены вручную.";
   });
@@ -35,14 +36,16 @@ export function createScanner(): Screen {
     const ready = !!draft && source.width > 0;
     get("#restore").hidden = !draft || ready || !!job;
     get("#drop").hidden = get("#guide").hidden = !!draft;
-    get("#formats").hidden = !!draft;
+    const controls = get(draft ? "#replacement" : "#drop");
+    if (actions.parentElement !== controls) controls.append(actions);
+    get("#camera").className = draft ? "soft" : "main";
     get("#bounds").hidden = get("#adjust").hidden = !ready || preview;
     result.hidden = get("#compare").hidden = !preview;
     get("#remove").hidden = !draft;
     get("#alpha").hidden = !draft?.alpha;
     get("#choose").textContent = draft ? "Другое фото" : "Выбрать фото";
     get("#busy").hidden = get("#stop").hidden = !job;
-    for (const el of root.querySelectorAll<HTMLElement>(".stage > .actions, .settings, #bounds"))
+    for (const el of root.querySelectorAll<HTMLElement>(".actions, .settings, #bounds"))
       el.inert = !!job;
     if (draft && ready && !preview) {
       hint.textContent = draft.hint;
