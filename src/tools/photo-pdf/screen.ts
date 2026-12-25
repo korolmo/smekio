@@ -3,6 +3,7 @@ import { asFile } from "../../app/session";
 import type { Receiver } from "../../app/transfer";
 import "./style.css";
 import "../../app/media.css";
+import "../../app/photo-workflow.css";
 import template from "./view.html?raw";
 import { Pdf } from "./pdf";
 import { photo, encode } from "./photo";

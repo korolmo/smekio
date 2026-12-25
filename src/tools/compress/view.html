@@ -1,10 +1,15 @@
 <div class="intro">
-  <h1>Сжать фото</h1>
+  <div class="photo-heading">
+    <span class="tool-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 3l7 7H4m6 0V4m11 17-7-7h6m-6 0v6" /></svg>
+    </span>
+    <h1>Сжать фото</h1>
+  </div>
   <div class="secure">
     <svg viewBox="0 0 24 24">
       <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z" />
       <path d="m8 12 3 3 5-6" /></svg
-    >Фото остаётся на устройстве
+    >Фото обрабатываются на устройстве
   </div>
 </div>
 <div class="layout">
@@ -21,6 +26,7 @@
           Одно или несколько · JPG, PNG или WebP
           <span class="desktop">· Можно вставить из буфера</span>
         </p>
+        <p class="input-limits">До 16 Мп и 8192 px по стороне на фото.</p>
         <button class="main" id="choose">
           <svg viewBox="0 0 24 24">
             <path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4" /></svg
@@ -148,37 +154,39 @@
       </div>
     </fieldset>
     <div class="rule"></div>
-    <div class="feedback" aria-live="polite">
-      <div>
-        <b id="status">Выберите фотографию</b>
-        <p id="hint">Лимит можно задать до выбора файла.</p>
+    <div class="photo-actions">
+      <div class="feedback" aria-live="polite">
+        <div>
+          <b id="status">Выберите фотографию</b>
+          <p id="hint">Лимит можно задать до выбора файла.</p>
+        </div>
       </div>
-    </div>
-    <button id="apply" class="main" disabled>Сжать фото</button>
-    <button id="cancel" class="soft" hidden>Отменить обработку</button>
-    <div id="result" hidden>
-      <a id="save" class="main" download>Сохранить копию ↓</a>
-      <div class="row">
-        <button id="singlePdf" class="soft">Собрать PDF</button
-        ><button id="continue" class="soft">Нанести размеры</button
-        ><button id="resize" class="soft">Изменить размер и формат</button
-        ><button id="hide" class="soft">Скрыть данные</button
-        ><button id="share" class="link" hidden>Отправить</button>
+      <button id="apply" class="main" disabled>Сжать фото</button>
+      <button id="cancel" class="soft" hidden>Отменить обработку</button>
+      <div id="result" hidden>
+        <a id="save" class="main" download>Сохранить копию ↓</a>
+        <div class="row">
+          <button id="singlePdf" class="soft">Собрать PDF</button
+          ><button id="continue" class="soft">Нанести размеры</button
+          ><button id="resize" class="soft">Изменить размер и формат</button
+          ><button id="hide" class="soft">Скрыть данные</button
+          ><button id="share" class="link" hidden>Отправить</button>
+        </div>
       </div>
-    </div>
-    <div id="batchActions" hidden>
-      <p>Параметры применяются к каждому снимку. Для повтора можно изменить настройки.</p>
-      <button id="batchApply" class="main">Сжать серию</button>
-      <button id="batchCancel" class="soft" hidden>Отменить обработку</button>
-      <button id="batchRetry" class="soft" hidden>Повторить</button>
-      <button id="batchPdf" class="soft" disabled>Собрать PDF</button>
-      <p id="batchArchiveSize" role="status"></p>
-      <a id="batchZip" class="main" download="Смекио-фото.zip" hidden></a>
-    </div>
-    <div id="alternatives" hidden>
-      <button id="smaller" class="soft">Уменьшить разрешение</button>
-      <button id="lower" class="soft">Снизить качество</button>
-      <button id="higher" class="soft">Повысить лимит</button>
+      <div id="batchActions" hidden>
+        <p>Параметры применяются к каждому снимку. Для повтора можно изменить настройки.</p>
+        <p id="batchArchiveSize" role="status"></p>
+        <a id="batchZip" class="main" download="Смекио-фото.zip" hidden></a>
+        <button id="batchApply" class="main">Сжать серию</button>
+        <button id="batchCancel" class="soft" hidden>Отменить обработку</button>
+        <button id="batchRetry" class="soft" hidden>Повторить</button>
+        <button id="batchPdf" class="soft" disabled>Собрать PDF</button>
+      </div>
+      <div id="alternatives" hidden>
+        <button id="smaller" class="soft">Уменьшить разрешение</button>
+        <button id="lower" class="soft">Снизить качество</button>
+        <button id="higher" class="soft">Повысить лимит</button>
+      </div>
     </div>
   </section>
 </div>

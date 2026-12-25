@@ -5,6 +5,7 @@ import { summary, compressRow, compressedCopy, type Row } from "./batch";
 import { create as zip } from "../../files/zip";
 import template from "./view.html?raw";
 import "../../app/media.css";
+import "../../app/photo-workflow.css";
 import "./style.css";
 import sample from "../../assets/lighthouse.png";
 import { prefs } from "../../app/preferences";
@@ -628,6 +629,7 @@ export function createCompression() {
     releaseArchive();
     archive = undefined;
     show("#batchZip", false);
+    $("#batchApply").className = "main";
     text("#batchArchiveSize", "");
   }
   function showArchive() {
@@ -637,6 +639,7 @@ export function createCompression() {
     text("#batchArchiveSize", "Размер ZIP: " + unit(archive.size) + " байт");
     text("#batchZip", "Скачать " + rows.filter((r) => r.output).length + " фото одним архивом ↓");
     show("#batchZip", true);
+    $("#batchApply").className = "soft";
   }
   async function makeArchive() {
     invalidate();

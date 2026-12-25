@@ -5,12 +5,8 @@
   .bar {
     justify-content: space-between;
   }
-  .fox {
+  #drop .fox {
     background-position: 100% 0;
-  }
-  .secure {
-    margin: 17px auto 0;
-    justify-content: center;
   }
   .settings {
     position: sticky;
@@ -164,20 +160,12 @@
   @media (max-width: 800px) {
     .settings {
       position: static;
-      display: contents;
     }
     .layout {
       display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 10px;
-    }
-    #settings {
-      order: -1;
-      background: var(--card);
-      border: 1px solid var(--line);
-      padding: 12px 16px;
-      border-radius: 18px;
     }
     #settings[open] summary {
       margin-bottom: 5px;
@@ -186,8 +174,8 @@
       font-size: 18px;
     }
     .limits {
-      margin: 0;
-      padding: 4px;
+      margin: 10px 0 14px;
+      padding: 0;
       border: 0;
     }
     #jump {
@@ -198,11 +186,6 @@
     #matte,
     .feedback {
       margin: 0;
-    }
-    #result {
-      background: var(--card);
-      border-radius: 18px;
-      padding: 14px;
     }
   }
   @media (max-width: 540px) {

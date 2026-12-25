@@ -704,6 +704,7 @@
     margin-top: 8px;
   }
   #comparison button {
+    flex: 1 0 auto;
     min-width: 44px;
   }
   #view.zoom #frame {

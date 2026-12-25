@@ -1,0 +1,149 @@
+/* Shared workflow for the two photo editors. */
+:root:has(.compression, .pdf-tool) {
+  background: var(--paper);
+}
+
+:is(.compression, .pdf-tool) {
+  .intro {
+    gap: 14px;
+    margin-block: 28px 22px;
+  }
+  .photo-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+  }
+  .tool-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 52px;
+    height: 52px;
+    color: white;
+    border-radius: 15px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--tone), white 47%), var(--tone) 73%);
+    box-shadow: 2px 3px 0 color-mix(in srgb, var(--tone), black 24%), inset 2px 2px 2px #ffffff80, 3px 7px 10px #0e19522b;
+    transform: rotate(-8deg);
+  }
+  .tool-icon svg {
+    width: 29px;
+    height: 29px;
+  }
+  .secure {
+    margin: 0;
+    padding: 8px 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    justify-content: flex-start;
+  }
+  #drop {
+    background: radial-gradient(ellipse at 50% 30%, light-dark(#e5e9ff, #304375), light-dark(#f4f6ff, #253362));
+    border-color: light-dark(#b1bfec, #5268a1);
+    color: var(--ink);
+    padding: 28px 16px;
+  }
+  #drop .fox {
+    background-color: #e5e9ff;
+    border-radius: 24%;
+    mask-image: none;
+    box-shadow: 0 0 0 5px light-dark(#e5e9ff, #ffffff1f);
+  }
+  #drop p {
+    color: var(--sub);
+    margin-bottom: 8px;
+  }
+  #drop .input-limits {
+    margin: 0 auto 18px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  #drop.over {
+    border-color: var(--blue);
+    background: var(--tint);
+  }
+  .photo-actions {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .photo-actions:has(#result:not([hidden])),
+  .photo-actions:has(#batchZip:not([hidden])) {
+    padding: 15px;
+    border: 1px solid light-dark(#b8d7bf, #496851);
+    border-radius: 18px;
+    background: light-dark(#f1f8f2, #203b33);
+  }
+  .photo-actions:has(#result:not([hidden])) .feedback b {
+    color: light-dark(#216440, #b5ebc3);
+  }
+  #result .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  #result .row button {
+    white-space: normal;
+    padding: 6px 8px;
+    min-width: 0;
+  }
+  #result .row #share {
+    grid-column: 1 / -1;
+  }
+  .settings .main:disabled {
+    opacity: 1;
+    background: var(--tint);
+    color: var(--sub);
+  }
+  #batchActions:has(#batchZip:not([hidden])) #batchApply {
+    background: var(--tint);
+    color: var(--blue);
+    border: 1px solid var(--line);
+    font-size: 14px;
+  }
+  #batchActions:has(#batchZip:not([hidden])) #batchApply:hover {
+    border-color: var(--blue);
+  }
+  #batchArchiveSize:empty {
+    display: none;
+  }
+  @media (max-width: 800px) {
+    .intro {
+      margin-block: 20px 16px;
+      gap: 10px;
+    }
+    .photo-heading {
+      gap: 12px;
+    }
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+    }
+    .tool-icon svg {
+      width: 24px;
+      height: 24px;
+    }
+    .secure {
+      width: 100%;
+      padding: 8px 10px;
+    }
+    #drop {
+      padding: 16px 10px 20px;
+    }
+    #drop .input-limits {
+      margin-bottom: 14px;
+    }
+  }
+  @media (max-width: 390px) {
+    .photo-actions:has(#result:not([hidden])),
+    .photo-actions:has(#batchZip:not([hidden])) {
+      padding: 10px;
+    }
+    #result .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+.compression { --tone: #385ae0; }
+.pdf-tool { --tone: #ed5059; }

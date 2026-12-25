@@ -74,3 +74,41 @@ test("отмена серии при отложенном кодировании
   await expect(page.locator("#batchSummary")).toContainText("3 из 3 готовы");
   await expect(page.locator("#batchZip")).toBeVisible();
 });
+
+test("подписи сравнения помещаются в свои кнопки рядом с масштабом", async ({ page }) => {
+  await page.goto("/#/compress");
+  await page.locator("#file").setInputFiles(await picture(page));
+  await page.locator("#apply").click();
+  const buttons = page.locator("#comparison button");
+  await expect(buttons.first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [390, 320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const clipped = await buttons.evaluateAll(items => items.filter(button => {
+      const box = button.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(button);
+      const text = range.getBoundingClientRect();
+      return text.left < box.left + 3 || text.right > box.right - 3 || box.height < 44;
+    }).map(button => button.textContent));
+    expect(clipped, width + " px").toEqual([]);
+    await expect(page.locator("#zoom")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test("после сжатия на телефоне выбор фото идёт раньше настроек PDF", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/compress");
+  await expect(page.locator("#choose")).toBeVisible();
+  await page.getByRole("link", { name: "Все инструменты" }).click();
+  await page.getByRole("link", { name: "Фото в PDF", exact: true }).click();
+  const options = page.locator("#settings summary");
+  await expect(options).toBeVisible();
+  for (const width of [390, 320, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    const choose = await page.locator("#choose").boundingBox();
+    const settings = await options.boundingBox();
+    expect(choose!.y + choose!.height, width + " px").toBeLessThan(settings!.y);
+  }
+});
